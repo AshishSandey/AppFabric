@@ -44,10 +44,41 @@ form {
   flex-wrap: wrap;
 }
 
-input {
+input,
+select {
   padding: 0.5rem 0.75rem;
   border: 1px solid #d0d5dd;
   border-radius: 6px;
+  background: #fff;
+}
+
+.usage-group {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e4e7ec;
+}
+
+.usage-row {
+  margin-top: 0.5rem;
+}
+
+.usage-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  margin-bottom: 0.25rem;
+}
+
+.usage-bar {
+  height: 8px;
+  background: #e4e7ec;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.usage-fill {
+  height: 100%;
+  background: #1a1a1a;
 }
 
 button {

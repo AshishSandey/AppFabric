@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 	"os"
@@ -9,8 +11,18 @@ import (
 
 	"control-plane/internal/api"
 	"control-plane/internal/iam"
+	"control-plane/internal/subscription"
 	"control-plane/internal/tenant"
 )
+
+type tenantChecker struct {
+	svc *tenant.Service
+}
+
+func (c tenantChecker) Exists(ctx context.Context, id string) bool {
+	_, err := c.svc.Get(ctx, id)
+	return err == nil || !errors.Is(err, tenant.ErrNotFound)
+}
 
 type statusResponse struct {
 	Service   string    `json:"service"`
@@ -66,8 +78,20 @@ func main() {
 		log.Printf("keycloak provisioner enabled at %s", keycloakURL)
 	}
 
+	var subs *subscription.Service
+	opts = append(opts, tenant.WithOnCreated(func(ctx context.Context, t tenant.Tenant) {
+		if subs != nil {
+			if err := subs.EnrollDefault(ctx, t.ID); err != nil {
+				log.Printf("enroll default iam subscription for %s: %v", t.ID, err)
+			}
+		}
+	}))
+
 	tenants := tenant.NewService(tenant.NewMemoryStore(), opts...)
+	subs = subscription.NewService(subscription.NewMemoryStore(tenantChecker{svc: tenants}))
+
 	api.NewTenantAPI(tenants).Routes(mux)
+	api.NewSubscriptionAPI(subs).Routes(mux)
 	api.NewDocsAPI().Routes(mux)
 
 	port := os.Getenv("PORT")

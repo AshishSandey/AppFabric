@@ -27,6 +27,13 @@ func WithProvisioner(p Provisioner) Option {
 type Service struct {
 	store       Store
 	provisioner Provisioner
+	onCreated   func(ctx context.Context, t Tenant)
+}
+
+func WithOnCreated(fn func(ctx context.Context, t Tenant)) Option {
+	return func(s *Service) {
+		s.onCreated = fn
+	}
 }
 
 func NewService(store Store, opts ...Option) *Service {
@@ -62,6 +69,9 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (Tenant, error) {
 
 	if err := s.store.Create(ctx, t); err != nil {
 		return Tenant{}, err
+	}
+	if s.onCreated != nil {
+		s.onCreated(ctx, t)
 	}
 	return t, nil
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { SubscriptionsPanel } from "./components/SubscriptionsPanel";
 
 type Status = {
   service: string;
@@ -118,6 +119,8 @@ export default function App() {
           </table>
         )}
       </section>
+
+      <SubscriptionsPanel tenants={tenants} />
     </main>
   );
 }
