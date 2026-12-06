@@ -10,3 +10,17 @@ services:
     ports:
       - "8081:8081"
     restart: unless-stopped
+
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: appfabric-server
+    environment:
+      - PORT=8080
+      - KEYCLOAK_URL=http://keycloak:8081
+    ports:
+      - "8080:8080"
+    depends_on:
+      - keycloak
+    restart: unless-stopped
