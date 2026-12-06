@@ -49,9 +49,11 @@ docker compose up -d
 go run ./cmd/server
 ```
 The API starts on port `:8080`:
-- Health check: `GET http://localhost:8080/healthz`
-- Status: `GET http://localhost:8080/api/v1/status`
-- Tenants API: `POST /api/v1/tenants`, `GET /api/v1/tenants`
+- **Interactive Swagger UI:** `http://localhost:8080/docs` (or `/swagger`)
+- **OpenAPI 3.0 Spec JSON:** `http://localhost:8080/docs/openapi.json`
+- **Health check:** `GET http://localhost:8080/healthz`
+- **Status:** `GET http://localhost:8080/api/v1/status`
+- **Tenants API:** `POST /api/v1/tenants`, `GET /api/v1/tenants`
 
 ### 4. Run the Web Console
 ```bash

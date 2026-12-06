@@ -68,6 +68,7 @@ func main() {
 
 	tenants := tenant.NewService(tenant.NewMemoryStore(), opts...)
 	api.NewTenantAPI(tenants).Routes(mux)
+	api.NewDocsAPI().Routes(mux)
 
 	port := os.Getenv("PORT")
 	if port == "" {
