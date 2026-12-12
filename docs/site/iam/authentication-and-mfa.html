@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Authentication, MFA &amp; Login Security | AppFabric IAM Docs</title>
+  <meta name="description" content="Protect tenant logins with configurable authentication flows, password complexity policies, multi-factor authentication TOTP and Passkeys/WebAuthn, and automati" />
+  <link rel="canonical" href="https://docs.appfabric.dev/iam/authentication-and-mfa.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Authentication, MFA &amp; Login Security | AppFabric IAM Docs" />
+  <meta property="og:description" content="Protect tenant logins with configurable authentication flows, password complexity policies, multi-factor authentication TOTP and Passkeys/WebAuthn, and automati" />
+  <meta property="og:url" content="https://docs.appfabric.dev/iam/authentication-and-mfa.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Authentication, MFA &amp; Login Security | AppFabric IAM Docs" />
+  <meta name="twitter:description" content="Protect tenant logins with configurable authentication flows, password complexity policies, multi-factor authentication TOTP and Passkeys/WebAuthn, and automati" />
+  <link rel="stylesheet" href="../styles.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Authentication, MFA & Login Security","description":"Protect tenant logins with configurable authentication flows, password complexity policies, multi-factor authentication TOTP and Passkeys/WebAuthn, and automati","url":"https://docs.appfabric.dev/iam/authentication-and-mfa.html","author":{"@type":"Organization","name":"AppFabric"},"publisher":{"@type":"Organization","name":"AppFabric"},"proficiencyLevel":"Beginner to Intermediate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AppFabric Docs","item":"https://docs.appfabric.dev/"},{"@type":"ListItem","position":2,"name":"3. Auth & MFA","item":"https://docs.appfabric.dev/iam/authentication-and-mfa.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"User locked out after testing bad passwords","acceptedAnswer":{"@type":"Answer","text":"Brute-force protection triggered temporary lockout Fix: Wait for the lockout window or unlock the user in IAM → Directory → Users → <user> → Sessions / Details"}},{"@type":"Question","name":"User is not prompted for TOTP at login","acceptedAnswer":{"@type":"Answer","text":"Configure OTP is disabled in Required actions or Conditional OTP is set to Disabled in the Browser flow Fix: Enable Configure OTP under Authentication → Required actions and set Conditional OTP to Required or Conditional"}},{"@type":"Question","name":"Passkey registration fails on localhost","acceptedAnswer":{"@type":"Answer","text":"Browser WebAuthn RP ID mismatch Fix: Ensure WebAuthn Policy → Relying Party ID matches the domain (e.g., localhost for local dev)"}},{"@type":"Question","name":"Password policy changes don't affect existing users","acceptedAnswer":{"@type":"Answer","text":"Policies validate when passwords are set or changed Fix: Add Update Password to the user's Required user actions to force a compliant password"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <button id="menu-toggle" class="menu-btn" type="button" aria-label="Toggle navigation">Menu</button>
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">AF</span>
+        <span>AppFabric IAM Docs</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <input id="docs-search" class="search-input" type="search" placeholder="Filter guides..." aria-label="Filter guides" />
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">Dark</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside id="docs-sidebar" class="sidebar" aria-label="Documentation sidebar">
+      <nav aria-label="Primary"><div class="nav-group"><p class="nav-label">Getting Started</p><ul class="nav-list"><li><a class="nav-link" href="../index.html">IAM Overview</a></li></ul></div><div class="nav-group"><p class="nav-label">Core Adoption</p><ul class="nav-list"><li><a class="nav-link" href="../iam/quickstart.html">1. Quickstart (5 min)</a></li><li><a class="nav-link" href="../iam/users-and-profiles.html">2. Users &amp; Profiles</a></li></ul></div><div class="nav-group"><p class="nav-label">Security</p><ul class="nav-list"><li><a class="nav-link" href="../iam/authentication-and-mfa.html" aria-current="page">3. Auth &amp; MFA</a></li><li><a class="nav-link" href="../iam/tokens-and-sessions.html">7. Tokens &amp; Sessions</a></li></ul></div><div class="nav-group"><p class="nav-label">Federation</p><ul class="nav-list"><li><a class="nav-link" href="../iam/social-and-enterprise-sso.html">4. Social &amp; Enterprise SSO</a></li></ul></div><div class="nav-group"><p class="nav-label">Integration</p><ul class="nav-list"><li><a class="nav-link" href="../iam/apps-and-m2m-clients.html">5. Apps &amp; M2M Clients</a></li></ul></div><div class="nav-group"><p class="nav-label">Access Control</p><ul class="nav-list"><li><a class="nav-link" href="../iam/roles-and-rbac.html">6. Roles &amp; RBAC</a></li></ul></div><div class="nav-group"><p class="nav-label">Architecture</p><ul class="nav-list"><li><a class="nav-link" href="../iam/multi-tenancy-and-sso.html">8. Multi-Tenancy &amp; Modes</a></li></ul></div><div class="nav-group"><p class="nav-label">Operations</p><ul class="nav-list"><li><a class="nav-link" href="../iam/audit-events-and-quotas.html">9. Audit Events &amp; Quotas</a></li></ul></div></nav>
+    </aside>
+
+    <main id="main-content" class="content">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumbs">
+          <li><a href="../index.html">AppFabric Docs</a></li>
+          <li aria-hidden="true">/</li><li aria-current="page">3. Auth &amp; MFA</li>
+        </ol>
+      </nav>
+      <article><h1 id="authentication-mfa-login-security">Authentication, MFA &amp; Login Security</h1>
+<h2 id="1-what-it-does">1. What it does</h2>
+<p>Protect tenant logins with configurable authentication flows, password complexity policies, multi-factor authentication (TOTP and Passkeys/WebAuthn), and automatic brute-force lockout.</p>
+<hr />
+<h2 id="2-how-it-works">2. How it works</h2>
+<p>Before launching <code>acme-prod</code>, <strong>Jane</strong> (Acme Corp Admin) hardens login security. Every user signing in through the <strong>Browser</strong> flow must pass a 12-character password check, brute-force rate limiting, and a TOTP or Passkey second factor.</p>
+<div class="mermaid-card"><pre class="mermaid">flowchart TD
+    Start[&quot;User starts Browser Login Flow&quot;] --&gt; PW[&quot;Password &amp; Policy Check&quot;]
+    PW --&gt; BF{&quot;Brute-Force Guard&lt;br/&gt;(Failed attempts &lt; max?)&quot;}
+    BF -- &quot;Exceeded&quot; --&gt; Lock[&quot;Temporary Lockout&lt;br/&gt;(Login blocked)&quot;]
+    BF -- &quot;OK&quot; --&gt; MFA{&quot;TOTP / Passkey&lt;br/&gt;Enrolled?&quot;}
+    MFA -- &quot;No&quot; --&gt; Enroll[&quot;Prompt MFA Enrollment&lt;br/&gt;(Configure OTP / WebAuthn)&quot;]
+    MFA -- &quot;Yes&quot; --&gt; Verify[&quot;Verify 2nd Factor&quot;]
+    Enroll --&gt; Session[&quot;Issue Tenant Session &amp; Tokens&quot;]
+    Verify --&gt; Session</pre></div>
+<ul>
+<li><strong>Composable flows:</strong> Bind built-in or custom flows (<code>Browser</code>, <code>Direct Grant</code>, <code>First Broker Login</code>) without modifying app code.</li>
+<li><strong>Brute-force protection:</strong> Temporarily locks accounts after repeated failed password attempts.</li>
+<li><strong>Passwordless &amp; MFA:</strong> Support both authenticator apps (TOTP) and hardware/platform Passkeys (WebAuthn).</li>
+</ul>
+<hr />
+<h2 id="3-key-options-reference-table">3. Key options / reference table</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Security Control</th>
+<th>Location in Console</th>
+<th>Recommended <code>acme-prod</code> Setting</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Authentication Flows</strong></td>
+<td><strong>IAM → Directory → Authentication → Flows</strong></td>
+<td>Use <strong>Browser</strong> flow (or duplicate to customize)</td>
+</tr>
+<tr>
+<td><strong>Required Actions</strong></td>
+<td><strong>IAM → Directory → Authentication → Required actions</strong></td>
+<td>Enable <code>Configure OTP</code> and <code>WebAuthn Register</code></td>
+</tr>
+<tr>
+<td><strong>Password Policy</strong></td>
+<td><strong>IAM → Directory → Authentication → Policies → Password policy</strong></td>
+<td><code>Minimum Length: 12</code>, <code>Special Characters: 1</code>, <code>Not Username</code></td>
+</tr>
+<tr>
+<td><strong>Brute-Force Detection</strong></td>
+<td><strong>IAM → Directory → Realm Settings → Security defenses → Brute force detection</strong></td>
+<td><code>Enabled</code>, <code>Max login failures: 5</code>, <code>Wait increment: 1 minute</code></td>
+</tr>
+<tr>
+<td><strong>Passkeys (WebAuthn)</strong></td>
+<td><strong>IAM → Directory → Authentication → Policies → WebAuthn Policy</strong></td>
+<td>Set <strong>RP Entity Name</strong> to <code>Acme Corp</code></td>
+</tr>
+</tbody></table></div>
+<hr />
+<h2 id="4-try-it-out">4. Try It Out</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>Signed in to the AppFabric Console as a <strong>Tenant Admin</strong> (or <strong>Operator</strong>).</li>
+<li>Active tenant set to <strong>Acme Prod (<code>acme-prod</code>)</strong> or <strong>Acme Dev (<code>acme-dev</code>)</strong> in the top-bar tenant switcher.</li>
+</ul>
+<h3 id="steps">Steps</h3>
+<ol>
+<li>In the sidebar, open <strong>IAM → Directory → Authentication</strong>.</li>
+<li>Inspect the <strong>Flows</strong> tab and click <strong>browser</strong> to view the active execution steps (Cookie, Identity Provider Redirector, Forms, Conditional OTP).</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/authentication-and-mfa/01-auth-flows.png" alt="Authentication flows in IAM Directory" loading="lazy" /><figcaption>Authentication flows in IAM Directory</figcaption></figure></p>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/authentication-and-mfa/01-auth-flows.png" alt="auth flows" loading="lazy" /><figcaption>auth flows</figcaption></figure></p>
+<ol>
+<li>Open the <strong>Policies</strong> tab (under <strong>IAM → Directory → Authentication</strong>) and select <strong>Password policy</strong>.</li>
+<li>Click <strong>Add policy</strong>, choose <strong>Minimum Length</strong>, set the value to <code>12</code>, and click <strong>Save</strong>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/authentication-and-mfa/02-password-policy.png" alt="Password policy configuration" loading="lazy" /><figcaption>Password policy configuration</figcaption></figure></p>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/authentication-and-mfa/02-password-policy.png" alt="password policy" loading="lazy" /><figcaption>password policy</figcaption></figure></p>
+<ol>
+<li>Open <strong>IAM → Directory → Authentication → Required actions</strong> and ensure <strong>Configure OTP</strong> is enabled.</li>
+<li>In <strong>IAM → Directory → Users</strong>, select a test user, add <strong>Configure OTP</strong> under <strong>Required user actions</strong>, and click <strong>Save</strong>.</li>
+<li>Sign in as that test user in an incognito window to complete TOTP enrollment with an authenticator app.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/authentication-and-mfa/03-mfa-enrollment.png" alt="TOTP MFA enrollment prompt on login" loading="lazy" /><figcaption>TOTP MFA enrollment prompt on login</figcaption></figure></p>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/authentication-and-mfa/03-mfa-enrollment.png" alt="mfa enrollment" loading="lazy" /><figcaption>mfa enrollment</figcaption></figure></p>
+<h3 id="expected-result">Expected result</h3>
+<p>New passwords shorter than 12 characters are rejected, and the test user is prompted to scan a TOTP QR code and enter a 6-digit verification code before completing sign-in.</p>
+<hr />
+<h2 id="5-troubleshooting">5. Troubleshooting</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr></thead><tbody>
+<tr>
+<td>User locked out after testing bad passwords</td>
+<td>Brute-force protection triggered temporary lockout</td>
+<td>Wait for the lockout window or unlock the user in <strong>IAM → Directory → Users → <code>&lt;user&gt;</code> → Sessions / Details</strong></td>
+</tr>
+<tr>
+<td>User is not prompted for TOTP at login</td>
+<td><code>Configure OTP</code> is disabled in <strong>Required actions</strong> or <strong>Conditional OTP</strong> is set to <code>Disabled</code> in the <strong>Browser</strong> flow</td>
+<td>Enable <code>Configure OTP</code> under <strong>Authentication → Required actions</strong> and set <strong>Conditional OTP</strong> to <code>Required</code> or <code>Conditional</code></td>
+</tr>
+<tr>
+<td>Passkey registration fails on <code>localhost</code></td>
+<td>Browser WebAuthn RP ID mismatch</td>
+<td>Ensure <strong>WebAuthn Policy → Relying Party ID</strong> matches the domain (e.g., <code>localhost</code> for local dev)</td>
+</tr>
+<tr>
+<td>Password policy changes don't affect existing users</td>
+<td>Policies validate when passwords are set or changed</td>
+<td>Add <code>Update Password</code> to the user's <strong>Required user actions</strong> to force a compliant password</td>
+</tr>
+</tbody></table></div></article>
+      <nav class="pager" aria-label="Pagination">
+        <a href="../iam/users-and-profiles.html"><span>Previous</span><strong>2. Users &amp; Profiles</strong></a>
+        <a href="../iam/social-and-enterprise-sso.html" style="text-align:right;"><span>Next</span><strong>4. Social &amp; Enterprise SSO</strong></a>
+      </nav>
+    </main>
+
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul><li><a href="#1-what-it-does">1. What it does</a></li><li><a href="#2-how-it-works">2. How it works</a></li><li><a href="#3-key-options-reference-table">3. Key options / reference table</a></li><li><a href="#4-try-it-out">4. Try It Out</a></li><li><a href="#5-troubleshooting">5. Troubleshooting</a></li></ul>
+    </aside>
+  </div>
+
+  <script src="../app.js" defer></script>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    mermaid.initialize({ startOnLoad: true, theme: isDark ? "dark" : "default" });
+  </script>
+</body>
+</html>

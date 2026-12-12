@@ -19,6 +19,7 @@ services:
     environment:
       - PORT=8080
       - KEYCLOAK_URL=http://keycloak:8081
+      - KEYCLOAK_PUBLIC_URL=http://localhost:8081
     ports:
       - "8080:8080"
     depends_on:

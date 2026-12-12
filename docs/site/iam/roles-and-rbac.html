@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Roles, Groups &amp; Access Control (RBAC) | AppFabric IAM Docs</title>
+  <meta name="description" content="AppFabric IAM lets Tenant Admins define realm-wide and application-specific roles, organize users into hierarchical groups, and project role claims into OIDC JW" />
+  <link rel="canonical" href="https://docs.appfabric.dev/iam/roles-and-rbac.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Roles, Groups &amp; Access Control (RBAC) | AppFabric IAM Docs" />
+  <meta property="og:description" content="AppFabric IAM lets Tenant Admins define realm-wide and application-specific roles, organize users into hierarchical groups, and project role claims into OIDC JW" />
+  <meta property="og:url" content="https://docs.appfabric.dev/iam/roles-and-rbac.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Roles, Groups &amp; Access Control (RBAC) | AppFabric IAM Docs" />
+  <meta name="twitter:description" content="AppFabric IAM lets Tenant Admins define realm-wide and application-specific roles, organize users into hierarchical groups, and project role claims into OIDC JW" />
+  <link rel="stylesheet" href="../styles.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Roles, Groups & Access Control (RBAC)","description":"AppFabric IAM lets Tenant Admins define realm-wide and application-specific roles, organize users into hierarchical groups, and project role claims into OIDC JW","url":"https://docs.appfabric.dev/iam/roles-and-rbac.html","author":{"@type":"Organization","name":"AppFabric"},"publisher":{"@type":"Organization","name":"AppFabric"},"proficiencyLevel":"Beginner to Intermediate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AppFabric Docs","item":"https://docs.appfabric.dev/"},{"@type":"ListItem","position":2,"name":"6. Roles & RBAC","item":"https://docs.appfabric.dev/iam/roles-and-rbac.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Role is missing from the access token","acceptedAnswer":{"@type":"Answer","text":"The roles client scope is not assigned to the OIDC client, or the mapper is disabled. Fix: Open IAM → Directory → Clients → \\<client\\> → Client scopes and verify the roles scope is attached as Default."}},{"@type":"Question","name":"User did not inherit group permissions","acceptedAnswer":{"@type":"Answer","text":"User was added to a subgroup without inheriting parent roles, or token was issued before the group change. Fix: Confirm the role is mapped on the group in IAM → Directory → Groups, then have the user sign out and sign back in to mint a fresh token."}},{"@type":"Question","name":"API rejects token despite valid realm role","acceptedAnswer":{"@type":"Answer","text":"API is checking resource_access.<client_id>.roles instead of realm_access.roles. Fix: Either create a client role under IAM → Directory → Clients → \\<client\\> → Roles or update the API middleware to read realm_access.roles."}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <button id="menu-toggle" class="menu-btn" type="button" aria-label="Toggle navigation">Menu</button>
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">AF</span>
+        <span>AppFabric IAM Docs</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <input id="docs-search" class="search-input" type="search" placeholder="Filter guides..." aria-label="Filter guides" />
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">Dark</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside id="docs-sidebar" class="sidebar" aria-label="Documentation sidebar">
+      <nav aria-label="Primary"><div class="nav-group"><p class="nav-label">Getting Started</p><ul class="nav-list"><li><a class="nav-link" href="../index.html">IAM Overview</a></li></ul></div><div class="nav-group"><p class="nav-label">Core Adoption</p><ul class="nav-list"><li><a class="nav-link" href="../iam/quickstart.html">1. Quickstart (5 min)</a></li><li><a class="nav-link" href="../iam/users-and-profiles.html">2. Users &amp; Profiles</a></li></ul></div><div class="nav-group"><p class="nav-label">Security</p><ul class="nav-list"><li><a class="nav-link" href="../iam/authentication-and-mfa.html">3. Auth &amp; MFA</a></li><li><a class="nav-link" href="../iam/tokens-and-sessions.html">7. Tokens &amp; Sessions</a></li></ul></div><div class="nav-group"><p class="nav-label">Federation</p><ul class="nav-list"><li><a class="nav-link" href="../iam/social-and-enterprise-sso.html">4. Social &amp; Enterprise SSO</a></li></ul></div><div class="nav-group"><p class="nav-label">Integration</p><ul class="nav-list"><li><a class="nav-link" href="../iam/apps-and-m2m-clients.html">5. Apps &amp; M2M Clients</a></li></ul></div><div class="nav-group"><p class="nav-label">Access Control</p><ul class="nav-list"><li><a class="nav-link" href="../iam/roles-and-rbac.html" aria-current="page">6. Roles &amp; RBAC</a></li></ul></div><div class="nav-group"><p class="nav-label">Architecture</p><ul class="nav-list"><li><a class="nav-link" href="../iam/multi-tenancy-and-sso.html">8. Multi-Tenancy &amp; Modes</a></li></ul></div><div class="nav-group"><p class="nav-label">Operations</p><ul class="nav-list"><li><a class="nav-link" href="../iam/audit-events-and-quotas.html">9. Audit Events &amp; Quotas</a></li></ul></div></nav>
+    </aside>
+
+    <main id="main-content" class="content">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumbs">
+          <li><a href="../index.html">AppFabric Docs</a></li>
+          <li aria-hidden="true">/</li><li aria-current="page">6. Roles &amp; RBAC</li>
+        </ol>
+      </nav>
+      <article><h1 id="roles-groups-access-control-rbac">Roles, Groups &amp; Access Control (RBAC)</h1>
+<h2 id="what-it-does">What it does</h2>
+<p>AppFabric IAM lets Tenant Admins define realm-wide and application-specific roles, organize users into hierarchical groups, and project role claims into OIDC JWTs. Engineering teams use this to enforce least-privilege access across APIs without hardcoding user permissions in application code.</p>
+<hr />
+<h2 id="how-it-works">How it works</h2>
+<div class="mermaid-card"><pre class="mermaid">flowchart LR
+    U[&quot;User&lt;br/&gt;(sam@acme.example)&quot;] --&gt; G[&quot;Group&lt;br/&gt;(engineering)&quot;]
+    G --&gt; RR[&quot;Realm Role&lt;br/&gt;(billing-viewer)&quot;]
+    G --&gt; CR[&quot;Client Role&lt;br/&gt;(acme-api:read)&quot;]
+    RR --&gt; JWT[&quot;Access / ID Token&lt;br/&gt;(realm_access.roles)&quot;]
+    CR --&gt; JWT</pre></div>
+<p><strong>Acme Corp</strong> has two isolated environments: <code>acme-dev</code> and <code>acme-prod</code>. <strong>Jane</strong> (Tenant Admin) creates a <code>billing-viewer</code> role in <code>acme-dev</code> and assigns it to the <code>engineering</code> group. When <strong>Sam</strong> (Developer) joins <code>engineering</code> and signs into <code>acme-web</code>, his OIDC access token automatically includes <code>billing-viewer</code> so <code>acme-api</code> can authorize read-only billing requests.</p>
+<ul>
+<li><strong>Realm roles</strong> apply across the entire tenant realm (for example, <code>billing-viewer</code> or <code>org-admin</code>).</li>
+<li><strong>Client roles</strong> are scoped to a single registered OIDC client (for example, <code>acme-api:read</code>).</li>
+<li><strong>Groups</strong> bundle roles together so new team members inherit permissions as soon as they join.</li>
+</ul>
+<hr />
+<h2 id="key-options-reference">Key options &amp; reference</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Concept</th>
+<th>Console Location</th>
+<th>Scope</th>
+<th>JWT Claim Path</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Realm Role</strong></td>
+<td><strong>IAM → Directory → Roles</strong></td>
+<td>Tenant-wide</td>
+<td><code>realm_access.roles</code></td>
+</tr>
+<tr>
+<td><strong>Client Role</strong></td>
+<td><strong>IAM → Directory → Clients → \&lt;client\&gt; → Roles</strong></td>
+<td>Single OIDC client</td>
+<td><code>resource_access.&lt;client_id&gt;.roles</code></td>
+</tr>
+<tr>
+<td><strong>Composite Role</strong></td>
+<td><strong>IAM → Directory → Roles → \&lt;role\&gt; → Associated roles</strong></td>
+<td>Combines realm or client roles</td>
+<td>Expands into both claim arrays</td>
+</tr>
+<tr>
+<td><strong>Group</strong></td>
+<td><strong>IAM → Directory → Groups</strong></td>
+<td>Collection of users + role mappings</td>
+<td>Inherited by all group members</td>
+</tr>
+<tr>
+<td><strong>Role Mapper</strong></td>
+<td><strong>IAM → Directory → Clients → \&lt;client\&gt; → Client scopes</strong></td>
+<td>Controls claim inclusion in tokens</td>
+<td>Custom or default <code>roles</code> scope</td>
+</tr>
+</tbody></table></div>
+<blockquote>[!NOTE]<br />Per AppFabric's current authorization milestone, control-plane <code>client_id</code> scoping is metadata-only. Application RBAC is evaluated natively inside each tenant realm's issued OIDC tokens.</blockquote>
+<hr />
+<h2 id="try-it-out-create-a-role-map-it-to-a-group-and-verify-the-jwt">Try It Out: Create a role, map it to a group, and verify the JWT</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>Signed into the AppFabric Console as a <strong>Tenant Admin</strong> (such as <strong>Jane</strong>) for <code>acme-dev</code>.</li>
+<li>At least one active user (such as <code>sam@acme.example</code>) and one OIDC client (<code>acme-web</code>) in <code>acme-dev</code>.</li>
+</ul>
+<h3 id="steps">Steps</h3>
+<ol>
+<li>In the top-bar <strong>Active tenant</strong> selector, choose <code>acme-dev</code>.</li>
+<li>Navigate to <strong>IAM → Directory → Roles</strong> and click <strong>Create role</strong>.</li>
+<li>Enter <strong>Role name</strong> <code>billing-viewer</code> and <strong>Description</strong> <code>Read-only access to Acme billing endpoints</code>, then click <strong>Save</strong>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/roles-and-rbac/01-create-role.png" alt="Create a realm role in IAM Directory Roles" loading="lazy" /><figcaption>Create a realm role in IAM Directory Roles</figcaption></figure></p>
+<ol>
+<li>Navigate to <strong>IAM → Directory → Groups</strong> and click <strong>Create group</strong>.</li>
+<li>Name the group <code>engineering</code> and click <strong>Create</strong>.</li>
+<li>Open the <code>engineering</code> group, select the <strong>Role mapping</strong> tab, click <strong>Assign role</strong>, filter by <code>billing-viewer</code>, and click <strong>Assign</strong>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/roles-and-rbac/02-group-role-mapping.png" alt="Map billing-viewer role to engineering group" loading="lazy" /><figcaption>Map billing-viewer role to engineering group</figcaption></figure></p>
+<ol>
+<li>Open the <strong>Members</strong> tab in <code>engineering</code>, click <strong>Add member</strong>, select <code>sam@acme.example</code>, and click <strong>Add</strong>.</li>
+<li>Sign in as <code>sam@acme.example</code> through <code>acme-web</code> (or exchange a test token) and inspect the decoded access token payload:</li>
+</ol>
+<div class="code-block"><div class="code-header"><span>json</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code class="language-json">{
+  &quot;sub&quot;: &quot;f8b2c1a0-...&quot;,
+  &quot;preferred_username&quot;: &quot;sam@acme.example&quot;,
+  &quot;realm_access&quot;: {
+    &quot;roles&quot;: [&quot;billing-viewer&quot;]
+  }
+}</code></pre></div>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/roles-and-rbac/01-create-role.png" alt="create role" loading="lazy" /><figcaption>create role</figcaption></figure></p>
+<p><figure class="doc-figure"><img src="./assets/roles-and-rbac/02-group-role-mapping.png" alt="group role mapping" loading="lazy" /><figcaption>group role mapping</figcaption></figure></p>
+<h3 id="expected-result">Expected result</h3>
+<p><code>billing-viewer</code> appears under <strong>IAM → Directory → Roles</strong>, is attached to the <code>engineering</code> group, and is present in <code>realm_access.roles</code> inside Sam's access token.</p>
+<hr />
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr></thead><tbody>
+<tr>
+<td>Role is missing from the access token</td>
+<td>The <code>roles</code> client scope is not assigned to the OIDC client, or the mapper is disabled.</td>
+<td>Open <strong>IAM → Directory → Clients → \&lt;client\&gt; → Client scopes</strong> and verify the <code>roles</code> scope is attached as <strong>Default</strong>.</td>
+</tr>
+<tr>
+<td>User did not inherit group permissions</td>
+<td>User was added to a subgroup without inheriting parent roles, or token was issued before the group change.</td>
+<td>Confirm the role is mapped on the group in <strong>IAM → Directory → Groups</strong>, then have the user sign out and sign back in to mint a fresh token.</td>
+</tr>
+<tr>
+<td>API rejects token despite valid realm role</td>
+<td>API is checking <code>resource_access.&lt;client_id&gt;.roles</code> instead of <code>realm_access.roles</code>.</td>
+<td>Either create a client role under <strong>IAM → Directory → Clients → \&lt;client\&gt; → Roles</strong> or update the API middleware to read <code>realm_access.roles</code>.</td>
+</tr>
+</tbody></table></div></article>
+      <nav class="pager" aria-label="Pagination">
+        <a href="../iam/apps-and-m2m-clients.html"><span>Previous</span><strong>5. Apps &amp; M2M Clients</strong></a>
+        <a href="../iam/tokens-and-sessions.html" style="text-align:right;"><span>Next</span><strong>7. Tokens &amp; Sessions</strong></a>
+      </nav>
+    </main>
+
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul><li><a href="#what-it-does">What it does</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#key-options-reference">Key options &amp; reference</a></li><li><a href="#try-it-out-create-a-role-map-it-to-a-group-and-verify-the-jwt">Try It Out: Create a role, map it to a group, and verify the JWT</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ul>
+    </aside>
+  </div>
+
+  <script src="../app.js" defer></script>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    mermaid.initialize({ startOnLoad: true, theme: isDark ? "dark" : "default" });
+  </script>
+</body>
+</html>

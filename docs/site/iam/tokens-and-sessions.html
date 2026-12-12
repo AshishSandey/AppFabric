@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tokens, Sessions &amp; Security Policies | AppFabric IAM Docs</title>
+  <meta name="description" content="AppFabric IAM gives Tenant Admins fine-grained control over OIDC access and refresh token lifespans, refresh token rotation, and live user sessions. Admins use " />
+  <link rel="canonical" href="https://docs.appfabric.dev/iam/tokens-and-sessions.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Tokens, Sessions &amp; Security Policies | AppFabric IAM Docs" />
+  <meta property="og:description" content="AppFabric IAM gives Tenant Admins fine-grained control over OIDC access and refresh token lifespans, refresh token rotation, and live user sessions. Admins use " />
+  <meta property="og:url" content="https://docs.appfabric.dev/iam/tokens-and-sessions.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Tokens, Sessions &amp; Security Policies | AppFabric IAM Docs" />
+  <meta name="twitter:description" content="AppFabric IAM gives Tenant Admins fine-grained control over OIDC access and refresh token lifespans, refresh token rotation, and live user sessions. Admins use " />
+  <link rel="stylesheet" href="../styles.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Tokens, Sessions & Security Policies","description":"AppFabric IAM gives Tenant Admins fine-grained control over OIDC access and refresh token lifespans, refresh token rotation, and live user sessions. Admins use ","url":"https://docs.appfabric.dev/iam/tokens-and-sessions.html","author":{"@type":"Organization","name":"AppFabric"},"publisher":{"@type":"Organization","name":"AppFabric"},"proficiencyLevel":"Beginner to Intermediate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AppFabric Docs","item":"https://docs.appfabric.dev/"},{"@type":"ListItem","position":2,"name":"7. Tokens & Sessions","item":"https://docs.appfabric.dev/iam/tokens-and-sessions.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Refresh requests fail with invalid_grant","acceptedAnswer":{"@type":"Answer","text":"Refresh token rotation is enabled (Revoke Refresh Token: On) and the client replayed an already-used refresh token, or the session was revoked. Fix: Ensure the client stores the newest refresh_token from every /token response, or prompt the user to re-authenticate."}},{"@type":"Question","name":"Users are signed out too frequently","acceptedAnswer":{"@type":"Answer","text":"SSO Session Idle is shorter than the interval between user actions or background token refreshes. Fix: Increase SSO Session Idle under IAM → Directory → Realm Settings → Sessions (for example, from 15 to 30 minutes)."}},{"@type":"Question","name":"Revoked user still accesses an API briefly","acceptedAnswer":{"@type":"Answer","text":"Existing stateless JWT access tokens remain valid until their exp timestamp expires. Fix: Keep Access Token Lifespan short (5–15 minutes) so revoked sessions lose API access quickly."}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <button id="menu-toggle" class="menu-btn" type="button" aria-label="Toggle navigation">Menu</button>
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">AF</span>
+        <span>AppFabric IAM Docs</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <input id="docs-search" class="search-input" type="search" placeholder="Filter guides..." aria-label="Filter guides" />
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">Dark</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside id="docs-sidebar" class="sidebar" aria-label="Documentation sidebar">
+      <nav aria-label="Primary"><div class="nav-group"><p class="nav-label">Getting Started</p><ul class="nav-list"><li><a class="nav-link" href="../index.html">IAM Overview</a></li></ul></div><div class="nav-group"><p class="nav-label">Core Adoption</p><ul class="nav-list"><li><a class="nav-link" href="../iam/quickstart.html">1. Quickstart (5 min)</a></li><li><a class="nav-link" href="../iam/users-and-profiles.html">2. Users &amp; Profiles</a></li></ul></div><div class="nav-group"><p class="nav-label">Security</p><ul class="nav-list"><li><a class="nav-link" href="../iam/authentication-and-mfa.html">3. Auth &amp; MFA</a></li><li><a class="nav-link" href="../iam/tokens-and-sessions.html" aria-current="page">7. Tokens &amp; Sessions</a></li></ul></div><div class="nav-group"><p class="nav-label">Federation</p><ul class="nav-list"><li><a class="nav-link" href="../iam/social-and-enterprise-sso.html">4. Social &amp; Enterprise SSO</a></li></ul></div><div class="nav-group"><p class="nav-label">Integration</p><ul class="nav-list"><li><a class="nav-link" href="../iam/apps-and-m2m-clients.html">5. Apps &amp; M2M Clients</a></li></ul></div><div class="nav-group"><p class="nav-label">Access Control</p><ul class="nav-list"><li><a class="nav-link" href="../iam/roles-and-rbac.html">6. Roles &amp; RBAC</a></li></ul></div><div class="nav-group"><p class="nav-label">Architecture</p><ul class="nav-list"><li><a class="nav-link" href="../iam/multi-tenancy-and-sso.html">8. Multi-Tenancy &amp; Modes</a></li></ul></div><div class="nav-group"><p class="nav-label">Operations</p><ul class="nav-list"><li><a class="nav-link" href="../iam/audit-events-and-quotas.html">9. Audit Events &amp; Quotas</a></li></ul></div></nav>
+    </aside>
+
+    <main id="main-content" class="content">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumbs">
+          <li><a href="../index.html">AppFabric Docs</a></li>
+          <li aria-hidden="true">/</li><li aria-current="page">7. Tokens &amp; Sessions</li>
+        </ol>
+      </nav>
+      <article><h1 id="tokens-sessions-security-policies">Tokens, Sessions &amp; Security Policies</h1>
+<h2 id="what-it-does">What it does</h2>
+<p>AppFabric IAM gives Tenant Admins fine-grained control over OIDC access and refresh token lifespans, refresh token rotation, and live user sessions. Admins use these controls to balance developer convenience with strict session revocation when a device is lost or compromised.</p>
+<hr />
+<h2 id="how-it-works">How it works</h2>
+<div class="mermaid-card"><pre class="mermaid">flowchart LR
+    Login[&quot;User Login&lt;br/&gt;(acme-prod)&quot;] --&gt; Tokens[&quot;Issued Tokens&lt;br/&gt;(15m Access + Refresh)&quot;]
+    Tokens --&gt; Rotate[&quot;Refresh Rotation&lt;br/&gt;(New Refresh Token)&quot;]
+    Tokens --&gt; Table[&quot;Active Session Table&lt;br/&gt;(IAM → Directory → Sessions)&quot;]
+    Table --&gt; Revoke[&quot;Admin Revocation&lt;br/&gt;(Sign out session)&quot;]</pre></div>
+<p>In <code>acme-prod</code>, <strong>Jane</strong> (Tenant Admin) tightens security by setting access token lifespans to 15 minutes and enabling refresh token rotation so stolen refresh tokens cannot be reused. Later, when <strong>Sam</strong> reports a lost laptop, Jane opens <strong>IAM → Directory → Sessions</strong> and revokes his active session immediately.</p>
+<ul>
+<li><strong>Short-lived access tokens</strong> limit exposure if a bearer token is intercepted.</li>
+<li><strong>Refresh token rotation</strong> issues a new refresh token on each <code>/token</code> refresh call and invalidates the previous one.</li>
+<li><strong>Session revocation</strong> terminates SSO state in the tenant realm and blocks future token refreshes for that session.</li>
+</ul>
+<hr />
+<h2 id="key-options-reference">Key options &amp; reference</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Setting / View</th>
+<th>Console Location</th>
+<th>Purpose</th>
+<th>Recommended Production Value</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Access Token Lifespan</strong></td>
+<td><strong>IAM → Directory → Realm Settings → Tokens</strong></td>
+<td>How long a bearer access token remains valid</td>
+<td><code>15 Minutes</code> (<code>900</code> seconds)</td>
+</tr>
+<tr>
+<td><strong>SSO Session Idle</strong></td>
+<td><strong>IAM → Directory → Realm Settings → Sessions</strong></td>
+<td>Inactivity timeout before requiring re-authentication</td>
+<td><code>30 Minutes</code></td>
+</tr>
+<tr>
+<td><strong>SSO Session Max</strong></td>
+<td><strong>IAM → Directory → Realm Settings → Sessions</strong></td>
+<td>Maximum lifetime of an SSO session</td>
+<td><code>10 Hours</code></td>
+</tr>
+<tr>
+<td><strong>Revoke Refresh Token</strong></td>
+<td><strong>IAM → Directory → Realm Settings → Tokens</strong></td>
+<td>Enables single-use refresh token rotation</td>
+<td><code>On</code> (Max reuse: <code>0</code>)</td>
+</tr>
+<tr>
+<td><strong>Active Sessions</strong></td>
+<td><strong>IAM → Directory → Sessions</strong></td>
+<td>Inspect active users, IP addresses, and connected clients</td>
+<td>Revoke suspicious or lost-device sessions</td>
+</tr>
+</tbody></table></div>
+<hr />
+<h2 id="try-it-out-tune-token-lifespans-and-revoke-an-active-session">Try It Out: Tune token lifespans and revoke an active session</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>Signed into the AppFabric Console as a <strong>Tenant Admin</strong> (such as <strong>Jane</strong>) for <code>acme-prod</code>.</li>
+<li>At least one active user session (for example, <code>sam@acme.example</code> signed into <code>acme-web</code>).</li>
+</ul>
+<h3 id="steps">Steps</h3>
+<ol>
+<li>In the top-bar <strong>Active tenant</strong> selector, choose <code>acme-prod</code>.</li>
+<li>Navigate to <strong>IAM → Directory → Realm Settings</strong> and open the <strong>Tokens</strong> tab.</li>
+<li>Set <strong>Access Token Lifespan</strong> to <code>15</code> <strong>Minutes</strong>.</li>
+<li>Toggle <strong>Revoke Refresh Token</strong> to <strong>On</strong> (leaving <strong>Refresh Token Max Reuse</strong> at <code>0</code>) and click <strong>Save</strong>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/tokens-and-sessions/01-token-lifespans.png" alt="Configure token lifespans and refresh rotation in Realm Settings" loading="lazy" /><figcaption>Configure token lifespans and refresh rotation in Realm Settings</figcaption></figure></p>
+<ol>
+<li>Navigate to <strong>IAM → Directory → Sessions</strong>.</li>
+<li>Locate the active session for <code>sam@acme.example</code>, open the row action menu (or select the session), and click <strong>Sign out</strong>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/tokens-and-sessions/02-active-sessions.png" alt="Inspect and revoke active user sessions" loading="lazy" /><figcaption>Inspect and revoke active user sessions</figcaption></figure></p>
+<ol>
+<li>Verify from a terminal that a previously issued refresh token for that session is now rejected by the OIDC token endpoint:</li>
+</ol>
+<div class="code-block"><div class="code-header"><span>bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">curl -s -X POST &quot;http://localhost:8081/realms/acme-prod/protocol/openid-connect/token&quot; \
+  -H &quot;Content-Type: application/x-www-form-urlencoded&quot; \
+  -d &quot;grant_type=refresh_token&quot; \
+  -d &quot;client_id=acme-web&quot; \
+  -d &quot;refresh_token=&lt;revoked-refresh-token&gt;&quot;</code></pre></div>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/tokens-and-sessions/01-token-lifespans.png" alt="token lifespans" loading="lazy" /><figcaption>token lifespans</figcaption></figure></p>
+<p><figure class="doc-figure"><img src="./assets/tokens-and-sessions/02-active-sessions.png" alt="active sessions" loading="lazy" /><figcaption>active sessions</figcaption></figure></p>
+<h3 id="expected-result">Expected result</h3>
+<p>The updated token policy is saved in <strong>Realm Settings</strong>, Sam's session disappears from <strong>IAM → Directory → Sessions</strong>, and the refresh request returns <code>400 Bad Request</code> with <code>&quot;error&quot;: &quot;invalid_grant&quot;</code>.</p>
+<hr />
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr></thead><tbody>
+<tr>
+<td>Refresh requests fail with <code>invalid_grant</code></td>
+<td>Refresh token rotation is enabled (<code>Revoke Refresh Token: On</code>) and the client replayed an already-used refresh token, or the session was revoked.</td>
+<td>Ensure the client stores the newest <code>refresh_token</code> from every <code>/token</code> response, or prompt the user to re-authenticate.</td>
+</tr>
+<tr>
+<td>Users are signed out too frequently</td>
+<td><strong>SSO Session Idle</strong> is shorter than the interval between user actions or background token refreshes.</td>
+<td>Increase <strong>SSO Session Idle</strong> under <strong>IAM → Directory → Realm Settings → Sessions</strong> (for example, from <code>15</code> to <code>30</code> minutes).</td>
+</tr>
+<tr>
+<td>Revoked user still accesses an API briefly</td>
+<td>Existing stateless JWT access tokens remain valid until their <code>exp</code> timestamp expires.</td>
+<td>Keep <strong>Access Token Lifespan</strong> short (5–15 minutes) so revoked sessions lose API access quickly.</td>
+</tr>
+</tbody></table></div></article>
+      <nav class="pager" aria-label="Pagination">
+        <a href="../iam/roles-and-rbac.html"><span>Previous</span><strong>6. Roles &amp; RBAC</strong></a>
+        <a href="../iam/multi-tenancy-and-sso.html" style="text-align:right;"><span>Next</span><strong>8. Multi-Tenancy &amp; Modes</strong></a>
+      </nav>
+    </main>
+
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul><li><a href="#what-it-does">What it does</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#key-options-reference">Key options &amp; reference</a></li><li><a href="#try-it-out-tune-token-lifespans-and-revoke-an-active-session">Try It Out: Tune token lifespans and revoke an active session</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ul>
+    </aside>
+  </div>
+
+  <script src="../app.js" defer></script>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    mermaid.initialize({ startOnLoad: true, theme: isDark ? "dark" : "default" });
+  </script>
+</body>
+</html>

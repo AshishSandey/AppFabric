@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Audit Logs, Events &amp; Usage | AppFabric IAM Docs</title>
+  <meta name="description" content="AppFabric IAM tracks authentication and admin audit events inside every tenant realm, enforces real-time iam_users quota meters with configurable thresholds, an" />
+  <link rel="canonical" href="https://docs.appfabric.dev/iam/audit-events-and-quotas.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Audit Logs, Events &amp; Usage | AppFabric IAM Docs" />
+  <meta property="og:description" content="AppFabric IAM tracks authentication and admin audit events inside every tenant realm, enforces real-time iam_users quota meters with configurable thresholds, an" />
+  <meta property="og:url" content="https://docs.appfabric.dev/iam/audit-events-and-quotas.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Audit Logs, Events &amp; Usage | AppFabric IAM Docs" />
+  <meta name="twitter:description" content="AppFabric IAM tracks authentication and admin audit events inside every tenant realm, enforces real-time iam_users quota meters with configurable thresholds, an" />
+  <link rel="stylesheet" href="../styles.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Audit Logs, Events & Usage","description":"AppFabric IAM tracks authentication and admin audit events inside every tenant realm, enforces real-time iam_users quota meters with configurable thresholds, an","url":"https://docs.appfabric.dev/iam/audit-events-and-quotas.html","author":{"@type":"Organization","name":"AppFabric"},"publisher":{"@type":"Organization","name":"AppFabric"},"proficiencyLevel":"Beginner to Intermediate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AppFabric Docs","item":"https://docs.appfabric.dev/"},{"@type":"ListItem","position":2,"name":"9. Audit Events & Quotas","item":"https://docs.appfabric.dev/iam/audit-events-and-quotas.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"User creation is blocked in IAM → Directory → Users","acceptedAnswer":{"@type":"Answer","text":"Tenant reached its hard_block user limit (current >= limit, e.g., 30 users on free). Fix: Upgrade the tenant to pro in IAM → Overview or IAM → Settings, or remove inactive users."}},{"@type":"Question","name":"IAM → Directory → Events shows no records","acceptedAnswer":{"@type":"Answer","text":"Event persistence is disabled on the tenant realm. Fix: Open IAM → Directory → Realm Settings → Events and enable Save events for User and Admin events."}},{"@type":"Question","name":"GET /api/v1/tenants/{id}/usage returns 401 unauthorized","acceptedAnswer":{"@type":"Answer","text":"Missing or invalid X-Actor-Role header (operator, tenant, or component). Fix: Include -H \"X-Actor-Role: tenant\" and -H \"X-Tenant-ID: <tenant-id>\" (or X-Actor-Role: operator)."}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <button id="menu-toggle" class="menu-btn" type="button" aria-label="Toggle navigation">Menu</button>
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">AF</span>
+        <span>AppFabric IAM Docs</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <input id="docs-search" class="search-input" type="search" placeholder="Filter guides..." aria-label="Filter guides" />
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">Dark</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside id="docs-sidebar" class="sidebar" aria-label="Documentation sidebar">
+      <nav aria-label="Primary"><div class="nav-group"><p class="nav-label">Getting Started</p><ul class="nav-list"><li><a class="nav-link" href="../index.html">IAM Overview</a></li></ul></div><div class="nav-group"><p class="nav-label">Core Adoption</p><ul class="nav-list"><li><a class="nav-link" href="../iam/quickstart.html">1. Quickstart (5 min)</a></li><li><a class="nav-link" href="../iam/users-and-profiles.html">2. Users &amp; Profiles</a></li></ul></div><div class="nav-group"><p class="nav-label">Security</p><ul class="nav-list"><li><a class="nav-link" href="../iam/authentication-and-mfa.html">3. Auth &amp; MFA</a></li><li><a class="nav-link" href="../iam/tokens-and-sessions.html">7. Tokens &amp; Sessions</a></li></ul></div><div class="nav-group"><p class="nav-label">Federation</p><ul class="nav-list"><li><a class="nav-link" href="../iam/social-and-enterprise-sso.html">4. Social &amp; Enterprise SSO</a></li></ul></div><div class="nav-group"><p class="nav-label">Integration</p><ul class="nav-list"><li><a class="nav-link" href="../iam/apps-and-m2m-clients.html">5. Apps &amp; M2M Clients</a></li></ul></div><div class="nav-group"><p class="nav-label">Access Control</p><ul class="nav-list"><li><a class="nav-link" href="../iam/roles-and-rbac.html">6. Roles &amp; RBAC</a></li></ul></div><div class="nav-group"><p class="nav-label">Architecture</p><ul class="nav-list"><li><a class="nav-link" href="../iam/multi-tenancy-and-sso.html">8. Multi-Tenancy &amp; Modes</a></li></ul></div><div class="nav-group"><p class="nav-label">Operations</p><ul class="nav-list"><li><a class="nav-link" href="../iam/audit-events-and-quotas.html" aria-current="page">9. Audit Events &amp; Quotas</a></li></ul></div></nav>
+    </aside>
+
+    <main id="main-content" class="content">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumbs">
+          <li><a href="../index.html">AppFabric Docs</a></li>
+          <li aria-hidden="true">/</li><li aria-current="page">9. Audit Events &amp; Quotas</li>
+        </ol>
+      </nav>
+      <article><h1 id="audit-logs-events-usage">Audit Logs, Events &amp; Usage</h1>
+<h2 id="what-it-does">What it does</h2>
+<p>AppFabric IAM tracks authentication and admin audit events inside every tenant realm, enforces real-time <code>iam_users</code> quota meters with configurable thresholds, and surfaces copy-ready OIDC/Control Plane endpoints for developers. Admins use this to investigate login failures and prevent unexpected quota blocks.</p>
+<hr />
+<h2 id="how-it-works">How it works</h2>
+<div class="mermaid-card"><pre class="mermaid">flowchart TD
+    Action[&quot;Auth or Admin Action&lt;br/&gt;(Login / Create User)&quot;] --&gt; Events[&quot;Directory Events&lt;br/&gt;(IAM → Directory → Events)&quot;]
+    Action --&gt; Meter[&quot;Usage Meter&lt;br/&gt;(IAM → Usage &amp; Quotas)&quot;]
+    Meter --&gt; Check{&quot;Quota Utilization&quot;}
+    Check --&gt;|&quot;&lt; 75%&quot;| Normal[&quot;Normal&lt;br/&gt;(Allowed)&quot;]
+    Check --&gt;|&quot;75–89%&quot;| Warn[&quot;Warning&lt;br/&gt;(Amber badge)&quot;]
+    Check --&gt;|&quot;≥ 90% + hard_block&quot;| Block[&quot;Critical / Hard Block&lt;br/&gt;(User creation blocked at limit)&quot;]</pre></div>
+<p>In <code>acme-prod</code>, <strong>Jane</strong> (Tenant Admin) opens <strong>IAM → Directory → Events</strong> to review failed login attempts, then checks <strong>IAM → Usage &amp; Quotas</strong> to confirm <code>iam_users</code> is still in the Normal (<code>&lt;75%</code>) zone. Meanwhile, <strong>Sam</strong> (Developer) opens <strong>IAM → Developer</strong> to copy the <strong>OIDC Issuer</strong> and <strong>JWKS URI</strong> for <code>acme-api</code> JWT verification.</p>
+<ul>
+<li><strong>Directory Events</strong> record user logins, token refreshes, and admin changes inside the tenant realm.</li>
+<li><strong>Usage &amp; Quotas</strong> color-codes consumption: <strong>Normal (<code>&lt;75%</code>)</strong>, <strong>Warning (<code>75–89%</code>)</strong>, and <strong>Critical / Hard Block (<code>≥90%</code>)</strong>.</li>
+<li><strong>Developer</strong> provides one-click copyable <strong>OIDC Issuer</strong>, <strong>JWKS URI</strong>, and Control Plane <code>curl</code> snippets.</li>
+</ul>
+<hr />
+<h2 id="key-options-reference">Key options &amp; reference</h2>
+<h3 id="quota-thresholds-plan-limits">Quota thresholds &amp; plan limits</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Threshold / Plan</th>
+<th>Utilization / Limit</th>
+<th>Enforcement</th>
+<th>Console Behavior</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Normal</strong></td>
+<td><code>&lt;75%</code> of plan limit</td>
+<td>Allowed</td>
+<td>Indigo progress bar in <strong>IAM → Usage &amp; Quotas</strong></td>
+</tr>
+<tr>
+<td><strong>Warning</strong></td>
+<td><code>75–89%</code> of plan limit</td>
+<td>Allowed (warning)</td>
+<td>Amber warning badge in <strong>IAM → Usage &amp; Quotas</strong></td>
+</tr>
+<tr>
+<td><strong>Critical / Hard Block</strong></td>
+<td><code>≥90%</code> of plan limit</td>
+<td><code>hard_block</code></td>
+<td>Rose critical badge; user creation in <strong>IAM → Directory → Users</strong> is blocked once <code>current &gt;= limit</code></td>
+</tr>
+<tr>
+<td><strong>Free Plan (<code>free</code>)</strong></td>
+<td><code>30</code> users / <code>5</code> clients</td>
+<td><code>hard_block</code></td>
+<td>Default plan for new tenants</td>
+</tr>
+<tr>
+<td><strong>Pro Plan (<code>pro</code>)</strong></td>
+<td><code>5,000</code> users / <code>50</code> clients</td>
+<td><code>hard_block</code></td>
+<td>Self-serve upgrade in <strong>IAM → Overview</strong> or <strong>IAM → Settings</strong></td>
+</tr>
+<tr>
+<td><strong>Dedicated Plan (<code>dedicated</code>)</strong></td>
+<td>Unlimited (<code>-1</code>)</td>
+<td><code>soft_warn</code></td>
+<td>Operator-assigned for dedicated deployments</td>
+</tr>
+</tbody></table></div>
+<h3 id="oidc-control-plane-api-reference">OIDC &amp; Control Plane API reference</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Surface</th>
+<th>Endpoint</th>
+<th>Purpose</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>OIDC Issuer</strong></td>
+<td><code>http://localhost:8081/realms/&lt;tenantSlug&gt;</code></td>
+<td>Token <code>iss</code> claim and OIDC discovery base URL</td>
+</tr>
+<tr>
+<td><strong>JWKS URI</strong></td>
+<td><code>http://localhost:8081/realms/&lt;tenantSlug&gt;/protocol/openid-connect/certs</code></td>
+<td>Public signing keys for JWT signature verification</td>
+</tr>
+<tr>
+<td><strong>Tenant Usage</strong></td>
+<td><code>GET /api/v1/tenants/{id}/usage</code></td>
+<td>Fetch active component meters (<code>current</code>, <code>limit</code>, <code>percent_used</code>, <code>enforcement</code>)</td>
+</tr>
+<tr>
+<td><strong>Usage Pre-Check</strong></td>
+<td><code>POST /api/v1/tenants/{id}/usage/check</code></td>
+<td>Pre-flight check (<code>requested_delta</code>) returning <code>allowed</code>, <code>warning</code>, and <code>reason</code></td>
+</tr>
+<tr>
+<td><strong>CloudEvents Ingest</strong></td>
+<td><code>POST /api/v1/events/ingest</code></td>
+<td>Report metered usage (<code>appfabric.iam.auth.event</code>)</td>
+</tr>
+</tbody></table></div>
+<blockquote>[!NOTE]<br /><strong>IAM → Logs &amp; Events</strong> is currently a Phase 1 placeholder in the Console. Use <strong>IAM → Directory → Events</strong> for live authentication and admin audit events.</blockquote>
+<hr />
+<h2 id="try-it-out-audit-events-check-quotas-and-verify-jwks">Try It Out: Audit events, check quotas, and verify JWKS</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>Signed into the AppFabric Console for <code>acme-prod</code>.</li>
+<li><strong>Jane</strong> (Tenant Admin) for Directory Events; <strong>Sam</strong> (Tenant Developer) or <strong>Jane</strong> for Usage &amp; Quotas and Developer tabs.</li>
+</ul>
+<h3 id="steps">Steps</h3>
+<ol>
+<li>Navigate to <strong>IAM → Directory → Events</strong> and review the <strong>Login events</strong> and <strong>Admin events</strong> tabs (enable <strong>Save events</strong> under <strong>Realm Settings → Events</strong> if not already active).</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/audit-events-and-quotas/01-directory-events.png" alt="Inspect login and admin audit events in IAM Directory Events" loading="lazy" /><figcaption>Inspect login and admin audit events in IAM Directory Events</figcaption></figure></p>
+<ol>
+<li>Navigate to <strong>IAM → Usage &amp; Quotas</strong> and inspect the quota bars and threshold legend (<code>Normal &lt;75%</code>, <code>Warning 75–89%</code>, <code>Critical / Hard Block ≥90%</code>).</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/audit-events-and-quotas/02-usage-quotas.png" alt="View iam_users quota meter and thresholds in IAM Usage &amp; Quotas" loading="lazy" /><figcaption>View iam_users quota meter and thresholds in IAM Usage &amp; Quotas</figcaption></figure></p>
+<ol>
+<li>Navigate to <strong>IAM → Developer</strong> and copy the <strong>OIDC Issuer</strong> and <strong>JWKS URI</strong> for <code>acme-prod</code>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/audit-events-and-quotas/03-developer-oidc.png" alt="Copy OIDC Issuer, JWKS URI, and Control Plane snippets in IAM Developer" loading="lazy" /><figcaption>Copy OIDC Issuer, JWKS URI, and Control Plane snippets in IAM Developer</figcaption></figure></p>
+<ol>
+<li>Verify the JWKS endpoint and tenant usage API from a terminal:</li>
+</ol>
+<div class="code-block"><div class="code-header"><span>bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">curl -s http://localhost:8081/realms/acme-prod/protocol/openid-connect/certs | head -c 300
+
+curl -s http://localhost:8080/api/v1/tenants/&lt;tenant-id&gt;/usage \
+  -H &quot;X-Actor-Role: tenant&quot; \
+  -H &quot;X-Tenant-ID: &lt;tenant-id&gt;&quot;</code></pre></div>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/audit-events-and-quotas/01-directory-events.png" alt="directory events" loading="lazy" /><figcaption>directory events</figcaption></figure></p>
+<p><figure class="doc-figure"><img src="./assets/audit-events-and-quotas/02-usage-quotas.png" alt="usage quotas" loading="lazy" /><figcaption>usage quotas</figcaption></figure></p>
+<p><figure class="doc-figure"><img src="./assets/audit-events-and-quotas/03-developer-oidc.png" alt="developer oidc" loading="lazy" /><figcaption>developer oidc</figcaption></figure></p>
+<h3 id="expected-result">Expected result</h3>
+<p><strong>IAM → Directory → Events</strong> lists recent login/admin events, <strong>IAM → Usage &amp; Quotas</strong> displays current user and client meters against plan limits, and the JWKS endpoint returns the realm's active public signing keys (<code>keys</code> array).</p>
+<hr />
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr></thead><tbody>
+<tr>
+<td>User creation is blocked in <strong>IAM → Directory → Users</strong></td>
+<td>Tenant reached its <code>hard_block</code> user limit (<code>current &gt;= limit</code>, e.g., 30 users on <code>free</code>).</td>
+<td>Upgrade the tenant to <code>pro</code> in <strong>IAM → Overview</strong> or <strong>IAM → Settings</strong>, or remove inactive users.</td>
+</tr>
+<tr>
+<td><strong>IAM → Directory → Events</strong> shows no records</td>
+<td>Event persistence is disabled on the tenant realm.</td>
+<td>Open <strong>IAM → Directory → Realm Settings → Events</strong> and enable <strong>Save events</strong> for User and Admin events.</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/tenants/{id}/usage</code> returns <code>401 unauthorized</code></td>
+<td>Missing or invalid <code>X-Actor-Role</code> header (<code>operator</code>, <code>tenant</code>, or <code>component</code>).</td>
+<td>Include <code>-H &quot;X-Actor-Role: tenant&quot;</code> and <code>-H &quot;X-Tenant-ID: &lt;tenant-id&gt;&quot;</code> (or <code>X-Actor-Role: operator</code>).</td>
+</tr>
+</tbody></table></div></article>
+      <nav class="pager" aria-label="Pagination">
+        <a href="../iam/multi-tenancy-and-sso.html"><span>Previous</span><strong>8. Multi-Tenancy &amp; Modes</strong></a>
+        <span></span>
+      </nav>
+    </main>
+
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul><li><a href="#what-it-does">What it does</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#key-options-reference">Key options &amp; reference</a></li><li><a href="#try-it-out-audit-events-check-quotas-and-verify-jwks">Try It Out: Audit events, check quotas, and verify JWKS</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ul>
+    </aside>
+  </div>
+
+  <script src="../app.js" defer></script>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    mermaid.initialize({ startOnLoad: true, theme: isDark ? "dark" : "default" });
+  </script>
+</body>
+</html>

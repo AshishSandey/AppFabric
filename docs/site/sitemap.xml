@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://docs.appfabric.dev/</loc></url>
+  <url><loc>https://docs.appfabric.dev/iam/quickstart.html</loc></url>
+  <url><loc>https://docs.appfabric.dev/iam/users-and-profiles.html</loc></url>
+  <url><loc>https://docs.appfabric.dev/iam/authentication-and-mfa.html</loc></url>
+  <url><loc>https://docs.appfabric.dev/iam/social-and-enterprise-sso.html</loc></url>
+  <url><loc>https://docs.appfabric.dev/iam/apps-and-m2m-clients.html</loc></url>
+  <url><loc>https://docs.appfabric.dev/iam/roles-and-rbac.html</loc></url>
+  <url><loc>https://docs.appfabric.dev/iam/tokens-and-sessions.html</loc></url>
+  <url><loc>https://docs.appfabric.dev/iam/multi-tenancy-and-sso.html</loc></url>
+  <url><loc>https://docs.appfabric.dev/iam/audit-events-and-quotas.html</loc></url>
+</urlset>
