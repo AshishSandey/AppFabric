@@ -17,6 +17,7 @@ func NewTenantAPI(svc *tenant.Service) *TenantAPI {
 }
 
 func (a *TenantAPI) Routes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /api/v1/public/realms", a.listPublicRealms)
 	mux.HandleFunc("GET /api/v1/tenants", a.list)
 	mux.HandleFunc("POST /api/v1/tenants", a.create)
 	mux.HandleFunc("GET /api/v1/tenants/{id}", a.get)
@@ -36,6 +37,8 @@ func (a *TenantAPI) create(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, "invalid tenant")
 		case errors.Is(err, tenant.ErrExists):
 			writeError(w, http.StatusConflict, "tenant already exists")
+		case errors.Is(err, tenant.ErrProvisionFailed):
+			writeError(w, http.StatusBadGateway, "iam_provision_failed")
 		default:
 			writeError(w, http.StatusInternalServerError, "create failed")
 		}
@@ -60,12 +63,41 @@ func (a *TenantAPI) get(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *TenantAPI) list(w http.ResponseWriter, r *http.Request) {
-	tenants, err := a.svc.List(r.Context())
+	clientID := r.URL.Query().Get("client_id")
+	tenants, err := a.svc.ListByClient(r.Context(), clientID)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "list failed")
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"tenants": tenants})
+}
+
+type publicRealm struct {
+	ID   string `json:"id"`
+	Slug string `json:"slug"`
+	Name string `json:"name"`
+}
+
+func (a *TenantAPI) listPublicRealms(w http.ResponseWriter, r *http.Request) {
+	tenants, err := a.svc.List(r.Context())
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "list failed")
+		return
+	}
+	realms := make([]publicRealm, 0, len(tenants)+1)
+	realms = append(realms, publicRealm{
+		ID:   "master",
+		Slug: "master",
+		Name: "Platform Operator (master)",
+	})
+	for _, t := range tenants {
+		realms = append(realms, publicRealm{
+			ID:   t.ID,
+			Slug: t.Slug,
+			Name: t.Name,
+		})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"realms": realms})
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Multi-Tenant Identity &amp; Deployment Modes | AppFabric IAM Docs</title>
+  <meta name="description" content="AppFabric models a Client → Tenant hierarchy where one organization can own multiple isolated tenant realms—such as acme-dev and acme-prod—and administer all of" />
+  <link rel="canonical" href="https://docs.appfabric.dev/iam/multi-tenancy-and-sso.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Multi-Tenant Identity &amp; Deployment Modes | AppFabric IAM Docs" />
+  <meta property="og:description" content="AppFabric models a Client → Tenant hierarchy where one organization can own multiple isolated tenant realms—such as acme-dev and acme-prod—and administer all of" />
+  <meta property="og:url" content="https://docs.appfabric.dev/iam/multi-tenancy-and-sso.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Multi-Tenant Identity &amp; Deployment Modes | AppFabric IAM Docs" />
+  <meta name="twitter:description" content="AppFabric models a Client → Tenant hierarchy where one organization can own multiple isolated tenant realms—such as acme-dev and acme-prod—and administer all of" />
+  <link rel="stylesheet" href="../styles.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Multi-Tenant Identity & Deployment Modes","description":"AppFabric models a Client → Tenant hierarchy where one organization can own multiple isolated tenant realms—such as acme-dev and acme-prod—and administer all of","url":"https://docs.appfabric.dev/iam/multi-tenancy-and-sso.html","author":{"@type":"Organization","name":"AppFabric"},"publisher":{"@type":"Organization","name":"AppFabric"},"proficiencyLevel":"Beginner to Intermediate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AppFabric Docs","item":"https://docs.appfabric.dev/"},{"@type":"ListItem","position":2,"name":"8. Multi-Tenancy & Modes","item":"https://docs.appfabric.dev/iam/multi-tenancy-and-sso.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"POST /api/v1/tenants returns 502 iam_provision_failed","acceptedAnswer":{"@type":"Answer","text":"The Control Plane could not reach the IAM service or realm provisioning failed. Fix: Verify the IAM service is healthy, then retry POST /api/v1/tenants with the same slug."}},{"@type":"Question","name":"Switching tenants prompts for login or fails silently","acceptedAnswer":{"@type":"Answer","text":"Browser blocked third-party cookies/iframe checks or the target realm lacks the appfabric Home IdP configuration. Fix: Verify the Console origin is allowed in the realm's admin client settings and that the appfabric OIDC Identity Provider is enabled in the target realm."}},{"@type":"Question","name":"Tenant Admin sees 403 forbidden when selecting dedicated","acceptedAnswer":{"@type":"Answer","text":"Self-serve tenant_admin callers cannot self-assign dedicated isolation mode or quota overrides via subscription updates. Fix: Have a platform Operator apply dedicated isolation or custom overrides in IAM → Settings."}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <button id="menu-toggle" class="menu-btn" type="button" aria-label="Toggle navigation">Menu</button>
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">AF</span>
+        <span>AppFabric IAM Docs</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <input id="docs-search" class="search-input" type="search" placeholder="Filter guides..." aria-label="Filter guides" />
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">Dark</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside id="docs-sidebar" class="sidebar" aria-label="Documentation sidebar">
+      <nav aria-label="Primary"><div class="nav-group"><p class="nav-label">Getting Started</p><ul class="nav-list"><li><a class="nav-link" href="../index.html">IAM Overview</a></li></ul></div><div class="nav-group"><p class="nav-label">Core Adoption</p><ul class="nav-list"><li><a class="nav-link" href="../iam/quickstart.html">1. Quickstart (5 min)</a></li><li><a class="nav-link" href="../iam/users-and-profiles.html">2. Users &amp; Profiles</a></li></ul></div><div class="nav-group"><p class="nav-label">Security</p><ul class="nav-list"><li><a class="nav-link" href="../iam/authentication-and-mfa.html">3. Auth &amp; MFA</a></li><li><a class="nav-link" href="../iam/tokens-and-sessions.html">7. Tokens &amp; Sessions</a></li></ul></div><div class="nav-group"><p class="nav-label">Federation</p><ul class="nav-list"><li><a class="nav-link" href="../iam/social-and-enterprise-sso.html">4. Social &amp; Enterprise SSO</a></li></ul></div><div class="nav-group"><p class="nav-label">Integration</p><ul class="nav-list"><li><a class="nav-link" href="../iam/apps-and-m2m-clients.html">5. Apps &amp; M2M Clients</a></li></ul></div><div class="nav-group"><p class="nav-label">Access Control</p><ul class="nav-list"><li><a class="nav-link" href="../iam/roles-and-rbac.html">6. Roles &amp; RBAC</a></li></ul></div><div class="nav-group"><p class="nav-label">Architecture</p><ul class="nav-list"><li><a class="nav-link" href="../iam/multi-tenancy-and-sso.html" aria-current="page">8. Multi-Tenancy &amp; Modes</a></li></ul></div><div class="nav-group"><p class="nav-label">Operations</p><ul class="nav-list"><li><a class="nav-link" href="../iam/audit-events-and-quotas.html">9. Audit Events &amp; Quotas</a></li></ul></div></nav>
+    </aside>
+
+    <main id="main-content" class="content">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumbs">
+          <li><a href="../index.html">AppFabric Docs</a></li>
+          <li aria-hidden="true">/</li><li aria-current="page">8. Multi-Tenancy &amp; Modes</li>
+        </ol>
+      </nav>
+      <article><h1 id="multi-tenant-identity-deployment-modes">Multi-Tenant Identity &amp; Deployment Modes</h1>
+<h2 id="what-it-does">What it does</h2>
+<p>AppFabric models a <strong>Client → Tenant</strong> hierarchy where one organization can own multiple isolated tenant realms—such as <code>acme-dev</code> and <code>acme-prod</code>—and administer all of them from a single Console SSO login. Each tenant can run in <code>shared_pool</code>, <code>dedicated</code>, or <code>self_hosted</code> isolation mode depending on compliance and infrastructure needs.</p>
+<hr />
+<h2 id="how-it-works">How it works</h2>
+<div class="mermaid-card"><pre class="mermaid">sequenceDiagram
+    participant Jane as Jane (Tenant Admin)
+    participant Home as Home SSO Realm (appfabric)
+    participant Switcher as Console Tenant Switcher
+    participant Target as Target Tenant Realm (acme-dev / acme-prod)
+
+    Jane-&gt;&gt;Home: 1. Sign in once (OIDC PKCE S256)
+    Home--&gt;&gt;Jane: 2. Home SSO session established
+    Jane-&gt;&gt;Switcher: 3. Select acme-prod in Active tenant
+    Switcher-&gt;&gt;Target: 4. Silent OIDC broker check (idpHint: appfabric)
+    Target-&gt;&gt;Home: 5. Verify active Home SSO session
+    Home--&gt;&gt;Target: 6. Broker assertion + First Broker Login link
+    Target--&gt;&gt;Jane: 7. Realm-scoped token for acme-prod</pre></div>
+<p><strong>Acme Corp</strong> registers as a <strong>Client</strong> (<code>acme</code>) and provisions two tenants: <code>acme-dev</code> (<code>shared_pool</code>) and <code>acme-prod</code> (<code>dedicated</code>). <strong>Jane</strong> signs into the AppFabric Console once against the local <code>appfabric</code> Home realm. When she switches from <code>acme-dev</code> to <code>acme-prod</code> in the top-bar <strong>Active tenant</strong> selector, AppFabric silently brokers her Home SSO session into the target tenant realm—no second password prompt required.</p>
+<ul>
+<li><strong>Strict realm isolation:</strong> Users, clients, roles, and sessions in <code>acme-dev</code> are completely separate from <code>acme-prod</code>.</li>
+<li><strong>Self-contained deployments:</strong> Dedicated and self-hosted deployments run their own standalone identity instance and never trust or broker back to a shared platform instance.</li>
+</ul>
+<hr />
+<h2 id="key-options-reference">Key options &amp; reference</h2>
+<h3 id="isolation-modes">Isolation modes</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Mode (<code>isolation_mode</code>)</th>
+<th>Where It Runs</th>
+<th>Typical Use Case</th>
+<th>Billing / Plan Support</th>
+</tr></thead><tbody>
+<tr>
+<td><code>shared_pool</code></td>
+<td>Shared multi-tenant AppFabric cluster (isolated per-tenant realm)</td>
+<td>Dev/staging (<code>acme-dev</code>) and standard SaaS workloads</td>
+<td><code>free</code>, <code>pro</code></td>
+</tr>
+<tr>
+<td><code>dedicated</code></td>
+<td>Dedicated single-tenant AppFabric IAM instance</td>
+<td>Production workloads (<code>acme-prod</code>) requiring resource isolation</td>
+<td><code>dedicated</code></td>
+</tr>
+<tr>
+<td><code>self_hosted</code></td>
+<td>Customer-managed infrastructure running the AppFabric stack</td>
+<td>Air-gapped or strict data-residency deployments</td>
+<td>Self-hosted deployment</td>
+</tr>
+</tbody></table></div>
+<h3 id="control-plane-apis-clients-tenants">Control Plane APIs (Clients &amp; Tenants)</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Endpoint</th>
+<th>Purpose</th>
+<th>Request Fields</th>
+<th>Key Status Codes</th>
+</tr></thead><tbody>
+<tr>
+<td><code>POST /api/v1/clients</code></td>
+<td>Register a Client organization</td>
+<td><code>slug</code>, <code>name</code></td>
+<td><code>201 Created</code>, <code>400 invalid client</code>, <code>409 client already exists</code></td>
+</tr>
+<tr>
+<td><code>GET /api/v1/clients</code></td>
+<td>List registered Clients</td>
+<td>—</td>
+<td><code>200 OK</code> (<code>{&quot;clients&quot;: [...]}</code>)</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/tenants</code></td>
+<td>Create a Tenant and provision its isolated IAM realm</td>
+<td><code>name</code>, <code>slug</code>, <code>client_id</code> (optional), <code>plan</code> (default <code>free</code>), <code>isolation_mode</code> (default <code>shared_pool</code>)</td>
+<td><code>201 Created</code>, <code>400 invalid tenant</code>, <code>409 tenant already exists</code>, <code>502 iam_provision_failed</code></td>
+</tr>
+<tr>
+<td><code>GET /api/v1/tenants</code></td>
+<td>List Tenants (filter with <code>?client_id=&lt;id&gt;</code>)</td>
+<td>Query: <code>client_id</code></td>
+<td><code>200 OK</code> (<code>{&quot;tenants&quot;: [...]}</code>)</td>
+</tr>
+</tbody></table></div>
+<hr />
+<h2 id="try-it-out-provision-tenants-under-a-client-and-switch-realms">Try It Out: Provision tenants under a Client and switch realms</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>AppFabric Control Plane API running on <code>http://localhost:8080</code> and Console running on <code>http://localhost:5173</code>.</li>
+<li>Signed into the Console as an <strong>Operator</strong> or <strong>Tenant Admin</strong> (such as <strong>Jane</strong>).</li>
+</ul>
+<h3 id="steps">Steps</h3>
+<ol>
+<li>Register the <strong>Acme Corp</strong> client via the Control Plane API:</li>
+</ol>
+<div class="code-block"><div class="code-header"><span>bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">curl -s -X POST http://localhost:8080/api/v1/clients \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;slug&quot;: &quot;acme&quot;, &quot;name&quot;: &quot;Acme Corp&quot;}'</code></pre></div>
+<ol>
+<li>Create <code>acme-dev</code> (<code>shared_pool</code>) and <code>acme-prod</code> (<code>dedicated</code>) linked to the returned <code>client_id</code>:</li>
+</ol>
+<div class="code-block"><div class="code-header"><span>bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">curl -s -X POST http://localhost:8080/api/v1/tenants \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;client_id&quot;: &quot;&lt;client-id&gt;&quot;, &quot;name&quot;: &quot;Acme Dev&quot;, &quot;slug&quot;: &quot;acme-dev&quot;, &quot;isolation_mode&quot;: &quot;shared_pool&quot;}'
+
+curl -s -X POST http://localhost:8080/api/v1/tenants \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;client_id&quot;: &quot;&lt;client-id&gt;&quot;, &quot;name&quot;: &quot;Acme Prod&quot;, &quot;slug&quot;: &quot;acme-prod&quot;, &quot;isolation_mode&quot;: &quot;dedicated&quot;}'</code></pre></div>
+<ol>
+<li>In the Console, use the top-bar <strong>Active tenant</strong> dropdown to switch from <code>Acme Dev (acme-dev)</code> to <code>Acme Prod (acme-prod)</code>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/multi-tenancy-and-sso/01-tenant-switcher.png" alt="Switch between isolated tenant realms in the top-bar Active tenant selector" loading="lazy" /><figcaption>Switch between isolated tenant realms in the top-bar Active tenant selector</figcaption></figure></p>
+<ol>
+<li>Navigate to <strong>IAM → Settings</strong> to inspect the active <strong>Plan</strong> and <strong>Isolation Mode</strong> (<code>shared_pool</code> or <code>dedicated</code>) for the selected tenant.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/multi-tenancy-and-sso/02-isolation-modes.png" alt="Inspect isolation mode and plan settings under IAM Settings" loading="lazy" /><figcaption>Inspect isolation mode and plan settings under IAM Settings</figcaption></figure></p>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/multi-tenancy-and-sso/01-tenant-switcher.png" alt="tenant switcher" loading="lazy" /><figcaption>tenant switcher</figcaption></figure></p>
+<p><figure class="doc-figure"><img src="./assets/multi-tenancy-and-sso/02-isolation-modes.png" alt="isolation modes" loading="lazy" /><figcaption>isolation modes</figcaption></figure></p>
+<h3 id="expected-result">Expected result</h3>
+<p>Both <code>acme-dev</code> and <code>acme-prod</code> return <code>201 Created</code> with <code>&quot;status&quot;: &quot;ready&quot;</code>, appear in the top-bar <strong>Active tenant</strong> selector, and load their own isolated IAM directory without prompting Jane to log in again.</p>
+<hr />
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr></thead><tbody>
+<tr>
+<td><code>POST /api/v1/tenants</code> returns <code>502 iam_provision_failed</code></td>
+<td>The Control Plane could not reach the IAM service or realm provisioning failed.</td>
+<td>Verify the IAM service is healthy, then retry <code>POST /api/v1/tenants</code> with the same <code>slug</code>.</td>
+</tr>
+<tr>
+<td>Switching tenants prompts for login or fails silently</td>
+<td>Browser blocked third-party cookies/iframe checks or the target realm lacks the <code>appfabric</code> Home IdP configuration.</td>
+<td>Verify the Console origin is allowed in the realm's admin client settings and that the <code>appfabric</code> OIDC Identity Provider is enabled in the target realm.</td>
+</tr>
+<tr>
+<td>Tenant Admin sees <code>403 forbidden</code> when selecting <code>dedicated</code></td>
+<td>Self-serve <code>tenant_admin</code> callers cannot self-assign <code>dedicated</code> isolation mode or quota overrides via subscription updates.</td>
+<td>Have a platform <strong>Operator</strong> apply <code>dedicated</code> isolation or custom overrides in <strong>IAM → Settings</strong>.</td>
+</tr>
+</tbody></table></div></article>
+      <nav class="pager" aria-label="Pagination">
+        <a href="../iam/tokens-and-sessions.html"><span>Previous</span><strong>7. Tokens &amp; Sessions</strong></a>
+        <a href="../iam/audit-events-and-quotas.html" style="text-align:right;"><span>Next</span><strong>9. Audit Events &amp; Quotas</strong></a>
+      </nav>
+    </main>
+
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul><li><a href="#what-it-does">What it does</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#key-options-reference">Key options &amp; reference</a></li><li><a href="#try-it-out-provision-tenants-under-a-client-and-switch-realms">Try It Out: Provision tenants under a Client and switch realms</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ul>
+    </aside>
+  </div>
+
+  <script src="../app.js" defer></script>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    mermaid.initialize({ startOnLoad: true, theme: isDark ? "dark" : "default" });
+  </script>
+</body>
+</html>

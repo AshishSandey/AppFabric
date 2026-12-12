@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>User Management &amp; Profiles | AppFabric IAM Docs</title>
+  <meta name="description" content="Create, inspect, verify, and manage user accounts inside each tenant's isolated directory. Tenant Admins control credentials, onboarding required actions, and c" />
+  <link rel="canonical" href="https://docs.appfabric.dev/iam/users-and-profiles.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="User Management &amp; Profiles | AppFabric IAM Docs" />
+  <meta property="og:description" content="Create, inspect, verify, and manage user accounts inside each tenant's isolated directory. Tenant Admins control credentials, onboarding required actions, and c" />
+  <meta property="og:url" content="https://docs.appfabric.dev/iam/users-and-profiles.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="User Management &amp; Profiles | AppFabric IAM Docs" />
+  <meta name="twitter:description" content="Create, inspect, verify, and manage user accounts inside each tenant's isolated directory. Tenant Admins control credentials, onboarding required actions, and c" />
+  <link rel="stylesheet" href="../styles.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"User Management & Profiles","description":"Create, inspect, verify, and manage user accounts inside each tenant's isolated directory. Tenant Admins control credentials, onboarding required actions, and c","url":"https://docs.appfabric.dev/iam/users-and-profiles.html","author":{"@type":"Organization","name":"AppFabric"},"publisher":{"@type":"Organization","name":"AppFabric"},"proficiencyLevel":"Beginner to Intermediate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AppFabric Docs","item":"https://docs.appfabric.dev/"},{"@type":"ListItem","position":2,"name":"2. Users & Profiles","item":"https://docs.appfabric.dev/iam/users-and-profiles.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"User cannot sign in with Account disabled","acceptedAnswer":{"@type":"Answer","text":"Enabled toggle is switched off on the user profile Fix: Open IAM → Directory → Users → <user> and switch Enabled to On"}},{"@type":"Question","name":"User isn't prompted to change password","acceptedAnswer":{"@type":"Answer","text":"Temporary was switched Off when setting the password Fix: Reset the password under Credentials with Temporary set to On, or add Update Password under Required user actions"}},{"@type":"Question","name":"Verify Email action fails to send mail","acceptedAnswer":{"@type":"Answer","text":"Tenant SMTP settings are not configured yet Fix: Configure SMTP under IAM → Directory → Realm Settings → Email, or mark Email verified manually for dev testing"}},{"@type":"Question","name":"Creating a user returns quota limit error","acceptedAnswer":{"@type":"Answer","text":"iam_users quota reached 100% (hard_block) Fix: Check IAM → Usage & Quotas and upgrade the tenant plan or remove unused test accounts"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <button id="menu-toggle" class="menu-btn" type="button" aria-label="Toggle navigation">Menu</button>
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">AF</span>
+        <span>AppFabric IAM Docs</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <input id="docs-search" class="search-input" type="search" placeholder="Filter guides..." aria-label="Filter guides" />
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">Dark</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside id="docs-sidebar" class="sidebar" aria-label="Documentation sidebar">
+      <nav aria-label="Primary"><div class="nav-group"><p class="nav-label">Getting Started</p><ul class="nav-list"><li><a class="nav-link" href="../index.html">IAM Overview</a></li></ul></div><div class="nav-group"><p class="nav-label">Core Adoption</p><ul class="nav-list"><li><a class="nav-link" href="../iam/quickstart.html">1. Quickstart (5 min)</a></li><li><a class="nav-link" href="../iam/users-and-profiles.html" aria-current="page">2. Users &amp; Profiles</a></li></ul></div><div class="nav-group"><p class="nav-label">Security</p><ul class="nav-list"><li><a class="nav-link" href="../iam/authentication-and-mfa.html">3. Auth &amp; MFA</a></li><li><a class="nav-link" href="../iam/tokens-and-sessions.html">7. Tokens &amp; Sessions</a></li></ul></div><div class="nav-group"><p class="nav-label">Federation</p><ul class="nav-list"><li><a class="nav-link" href="../iam/social-and-enterprise-sso.html">4. Social &amp; Enterprise SSO</a></li></ul></div><div class="nav-group"><p class="nav-label">Integration</p><ul class="nav-list"><li><a class="nav-link" href="../iam/apps-and-m2m-clients.html">5. Apps &amp; M2M Clients</a></li></ul></div><div class="nav-group"><p class="nav-label">Access Control</p><ul class="nav-list"><li><a class="nav-link" href="../iam/roles-and-rbac.html">6. Roles &amp; RBAC</a></li></ul></div><div class="nav-group"><p class="nav-label">Architecture</p><ul class="nav-list"><li><a class="nav-link" href="../iam/multi-tenancy-and-sso.html">8. Multi-Tenancy &amp; Modes</a></li></ul></div><div class="nav-group"><p class="nav-label">Operations</p><ul class="nav-list"><li><a class="nav-link" href="../iam/audit-events-and-quotas.html">9. Audit Events &amp; Quotas</a></li></ul></div></nav>
+    </aside>
+
+    <main id="main-content" class="content">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumbs">
+          <li><a href="../index.html">AppFabric Docs</a></li>
+          <li aria-hidden="true">/</li><li aria-current="page">2. Users &amp; Profiles</li>
+        </ol>
+      </nav>
+      <article><h1 id="user-management-profiles">User Management &amp; Profiles</h1>
+<h2 id="1-what-it-does">1. What it does</h2>
+<p>Create, inspect, verify, and manage user accounts inside each tenant's isolated directory. Tenant Admins control credentials, onboarding required actions, and custom profile attributes without touching application code.</p>
+<hr />
+<h2 id="2-how-it-works">2. How it works</h2>
+<p><strong>Jane</strong> (Acme Corp Admin) is onboarding <strong>Sam</strong> (Developer) into <code>acme-dev</code>. Jane creates Sam's user record, sets a temporary password, and enforces password update plus email verification on first sign-in.</p>
+<div class="mermaid-card"><pre class="mermaid">flowchart LR
+    C[&quot;1. Create User&lt;br/&gt;(sam@acme.example)&quot;] --&gt; P[&quot;2. Set Temporary Password&lt;br/&gt;(Temporary = On)&quot;]
+    P --&gt; R[&quot;3. Required Actions&lt;br/&gt;(Update Password + Verify Email)&quot;]
+    R --&gt; A[&quot;4. First Sign-In&lt;br/&gt;(Active Verified Profile)&quot;]</pre></div>
+<ul>
+<li><strong>Tenant-scoped accounts:</strong> Users created in <code>acme-dev</code> do not exist in <code>acme-prod</code> unless provisioned there.</li>
+<li><strong>Required actions:</strong> Enforce onboarding steps (like <code>Update Password</code> or <code>Verify Email</code>) automatically at login.</li>
+<li><strong>Custom attributes:</strong> Store metadata such as <code>department</code> or <code>employee_id</code> on the user profile for downstream JWT mapping.</li>
+</ul>
+<hr />
+<h2 id="3-key-options-reference-table">3. Key options / reference table</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Field / Tab</th>
+<th>Where in Console</th>
+<th>Purpose</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Username &amp; Email</strong></td>
+<td><strong>IAM → Directory → Users → Add user</strong></td>
+<td>Primary login identifier and contact email</td>
+</tr>
+<tr>
+<td><strong>Email verified</strong></td>
+<td><strong>Users → <code>&lt;user&gt;</code> → Details</strong></td>
+<td>Marks whether the user's email address is confirmed</td>
+</tr>
+<tr>
+<td><strong>Required user actions</strong></td>
+<td><strong>Users → <code>&lt;user&gt;</code> → Details</strong></td>
+<td>Forces <code>Update Password</code>, <code>Verify Email</code>, or <code>Configure OTP</code> on next login</td>
+</tr>
+<tr>
+<td><strong>Credentials (Temporary)</strong></td>
+<td><strong>Users → <code>&lt;user&gt;</code> → Credentials → Set password</strong></td>
+<td>Forces the user to choose a new password after first sign-in</td>
+</tr>
+<tr>
+<td><strong>Attributes</strong></td>
+<td><strong>Users → <code>&lt;user&gt;</code> → Attributes</strong></td>
+<td>Key-value profile fields (e.g., <code>department: engineering</code>)</td>
+</tr>
+<tr>
+<td><strong>Enabled toggle</strong></td>
+<td><strong>Users → <code>&lt;user&gt;</code> → Details</strong></td>
+<td>Immediately disables sign-in without deleting the user</td>
+</tr>
+</tbody></table></div>
+<hr />
+<h2 id="4-try-it-out">4. Try It Out</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>Signed in to the AppFabric Console as a <strong>Tenant Admin</strong> (or <strong>Operator</strong>).</li>
+<li>Active tenant set to <strong>Acme Dev (<code>acme-dev</code>)</strong> in the top-bar tenant switcher.</li>
+</ul>
+<h3 id="steps">Steps</h3>
+<ol>
+<li>In the sidebar, click <strong>IAM → Directory → Users</strong>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/users-and-profiles/01-users-list.png" alt="Users list in IAM Directory" loading="lazy" /><figcaption>Users list in IAM Directory</figcaption></figure></p>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/users-and-profiles/01-users-list.png" alt="users list" loading="lazy" /><figcaption>users list</figcaption></figure></p>
+<ol>
+<li>Click <strong>Add user</strong>.</li>
+<li>Fill in the form:</li>
+</ol>
+<ul>
+<li><strong>Username:</strong> <code>sam</code></li>
+<li><strong>Email:</strong> <code>sam@acme.example</code></li>
+<li><strong>First name:</strong> <code>Sam</code></li>
+<li><strong>Last name:</strong> <code>Developer</code></li>
+<li><strong>Required user actions:</strong> select <code>Update Password</code> and <code>Verify Email</code></li>
+</ul>
+<ol>
+<li>Click <strong>Create</strong>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/users-and-profiles/02-create-user.png" alt="Create user form in IAM Directory" loading="lazy" /><figcaption>Create user form in IAM Directory</figcaption></figure></p>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/users-and-profiles/02-create-user.png" alt="create user" loading="lazy" /><figcaption>create user</figcaption></figure></p>
+<ol>
+<li>Open the <strong>Credentials</strong> tab on <code>sam</code>, click <strong>Set password</strong>, enter a temporary password, leave <strong>Temporary</strong> switched <strong>On</strong>, and click <strong>Save</strong>.</li>
+<li>Open the <strong>Attributes</strong> tab, add key <code>department</code> with value <code>engineering</code>, and click <strong>Save</strong>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/users-and-profiles/03-credentials-actions.png" alt="User credentials and required actions" loading="lazy" /><figcaption>User credentials and required actions</figcaption></figure></p>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/users-and-profiles/03-credentials-actions.png" alt="credentials actions" loading="lazy" /><figcaption>credentials actions</figcaption></figure></p>
+<h3 id="expected-result">Expected result</h3>
+<p><code>sam</code> (<code>sam@acme.example</code>) appears in <strong>IAM → Directory → Users</strong> with <strong>Enabled</strong> active, a temporary credential set, <code>Update Password</code> and <code>Verify Email</code> queued, and <code>department=engineering</code> saved under <strong>Attributes</strong>.</p>
+<hr />
+<h2 id="5-troubleshooting">5. Troubleshooting</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr></thead><tbody>
+<tr>
+<td>User cannot sign in with <code>Account disabled</code></td>
+<td><strong>Enabled</strong> toggle is switched off on the user profile</td>
+<td>Open <strong>IAM → Directory → Users → <code>&lt;user&gt;</code></strong> and switch <strong>Enabled</strong> to <strong>On</strong></td>
+</tr>
+<tr>
+<td>User isn't prompted to change password</td>
+<td><strong>Temporary</strong> was switched <strong>Off</strong> when setting the password</td>
+<td>Reset the password under <strong>Credentials</strong> with <strong>Temporary</strong> set to <strong>On</strong>, or add <code>Update Password</code> under <strong>Required user actions</strong></td>
+</tr>
+<tr>
+<td><code>Verify Email</code> action fails to send mail</td>
+<td>Tenant SMTP settings are not configured yet</td>
+<td>Configure SMTP under <strong>IAM → Directory → Realm Settings → Email</strong>, or mark <strong>Email verified</strong> manually for dev testing</td>
+</tr>
+<tr>
+<td>Creating a user returns quota limit error</td>
+<td><code>iam_users</code> quota reached <code>100%</code> (<code>hard_block</code>)</td>
+<td>Check <strong>IAM → Usage &amp; Quotas</strong> and upgrade the tenant plan or remove unused test accounts</td>
+</tr>
+</tbody></table></div></article>
+      <nav class="pager" aria-label="Pagination">
+        <a href="../iam/quickstart.html"><span>Previous</span><strong>1. Quickstart (5 min)</strong></a>
+        <a href="../iam/authentication-and-mfa.html" style="text-align:right;"><span>Next</span><strong>3. Auth &amp; MFA</strong></a>
+      </nav>
+    </main>
+
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul><li><a href="#1-what-it-does">1. What it does</a></li><li><a href="#2-how-it-works">2. How it works</a></li><li><a href="#3-key-options-reference-table">3. Key options / reference table</a></li><li><a href="#4-try-it-out">4. Try It Out</a></li><li><a href="#5-troubleshooting">5. Troubleshooting</a></li></ul>
+    </aside>
+  </div>
+
+  <script src="../app.js" defer></script>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    mermaid.initialize({ startOnLoad: true, theme: isDark ? "dark" : "default" });
+  </script>
+</body>
+</html>

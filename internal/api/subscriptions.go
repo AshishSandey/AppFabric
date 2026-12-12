@@ -19,14 +19,19 @@ func NewSubscriptionAPI(svc *subscription.Service) *SubscriptionAPI {
 }
 
 func (a *SubscriptionAPI) Routes(mux *http.ServeMux) {
+	a.RoutesCatalogOnly(mux)
+	mux.HandleFunc("PUT /api/v1/tenants/{id}/subscriptions/{component}", a.upsertSubscription)
+	mux.HandleFunc("GET /api/v1/tenants/{id}/usage", a.getTenantUsage)
+}
+
+// RoutesCatalogOnly registers catalog, legacy record/check, and cancel routes without overlapping BillingAPI.
+func (a *SubscriptionAPI) RoutesCatalogOnly(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/v1/components", a.listComponents)
 	mux.HandleFunc("GET /api/v1/components/{component}/usage", a.getComponentUsage)
 	mux.HandleFunc("PUT /api/v1/limits/plans/{component}/{plan}", a.updatePlanLimits)
 	mux.HandleFunc("GET /api/v1/tenants/{id}/subscriptions", a.listSubscriptions)
-	mux.HandleFunc("PUT /api/v1/tenants/{id}/subscriptions/{component}", a.upsertSubscription)
 	mux.HandleFunc("DELETE /api/v1/tenants/{id}/subscriptions/{component}", a.cancelSubscription)
 	mux.HandleFunc("POST /api/v1/tenants/{id}/usage", a.recordUsage)
-	mux.HandleFunc("GET /api/v1/tenants/{id}/usage", a.getTenantUsage)
 	mux.HandleFunc("POST /api/v1/tenants/{id}/usage/check", a.checkUsage)
 }
 

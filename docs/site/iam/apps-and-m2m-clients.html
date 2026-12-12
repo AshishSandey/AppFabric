@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Single-Page Apps, APIs &amp; Machine-to-Machine (M2M) Auth | AppFabric IAM Docs</title>
+  <meta name="description" content="Configure OIDC clients for every application architecture: browser Single-Page Apps public clients with PKCE, backend APIs, and headless Machine-to-Machine M2M " />
+  <link rel="canonical" href="https://docs.appfabric.dev/iam/apps-and-m2m-clients.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Single-Page Apps, APIs &amp; Machine-to-Machine (M2M) Auth | AppFabric IAM Docs" />
+  <meta property="og:description" content="Configure OIDC clients for every application architecture: browser Single-Page Apps public clients with PKCE, backend APIs, and headless Machine-to-Machine M2M " />
+  <meta property="og:url" content="https://docs.appfabric.dev/iam/apps-and-m2m-clients.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Single-Page Apps, APIs &amp; Machine-to-Machine (M2M) Auth | AppFabric IAM Docs" />
+  <meta name="twitter:description" content="Configure OIDC clients for every application architecture: browser Single-Page Apps public clients with PKCE, backend APIs, and headless Machine-to-Machine M2M " />
+  <link rel="stylesheet" href="../styles.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Single-Page Apps, APIs & Machine-to-Machine (M2M) Auth","description":"Configure OIDC clients for every application architecture: browser Single-Page Apps public clients with PKCE, backend APIs, and headless Machine-to-Machine M2M ","url":"https://docs.appfabric.dev/iam/apps-and-m2m-clients.html","author":{"@type":"Organization","name":"AppFabric"},"publisher":{"@type":"Organization","name":"AppFabric"},"proficiencyLevel":"Beginner to Intermediate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AppFabric Docs","item":"https://docs.appfabric.dev/"},{"@type":"ListItem","position":2,"name":"5. Apps & M2M Clients","item":"https://docs.appfabric.dev/iam/apps-and-m2m-clients.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"unauthorized_client: Client is not allowed to initiate browser login","acceptedAnswer":{"@type":"Answer","text":"Trying authorization_code on an M2M-only client Fix: Enable Standard flow on the client, or use grant_type=client_credentials"}},{"@type":"Question","name":"invalid_client: Invalid client credentials","acceptedAnswer":{"@type":"Answer","text":"Wrong client_secret or Client authentication is turned Off Fix: Verify Client authentication is On and copy the latest secret from Credentials"}},{"@type":"Question","name":"Custom claim (org_id) missing from access token","acceptedAnswer":{"@type":"Answer","text":"Add to access token is turned Off on the mapper Fix: Open Client scopes → <client>-dedicated → <mapper> and enable Add to access token"}},{"@type":"Question","name":"Service accounts roles checkbox is disabled","acceptedAnswer":{"@type":"Answer","text":"Client authentication is turned Off Fix: Turn Client authentication On under Settings → Capability config first"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <button id="menu-toggle" class="menu-btn" type="button" aria-label="Toggle navigation">Menu</button>
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">AF</span>
+        <span>AppFabric IAM Docs</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <input id="docs-search" class="search-input" type="search" placeholder="Filter guides..." aria-label="Filter guides" />
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">Dark</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside id="docs-sidebar" class="sidebar" aria-label="Documentation sidebar">
+      <nav aria-label="Primary"><div class="nav-group"><p class="nav-label">Getting Started</p><ul class="nav-list"><li><a class="nav-link" href="../index.html">IAM Overview</a></li></ul></div><div class="nav-group"><p class="nav-label">Core Adoption</p><ul class="nav-list"><li><a class="nav-link" href="../iam/quickstart.html">1. Quickstart (5 min)</a></li><li><a class="nav-link" href="../iam/users-and-profiles.html">2. Users &amp; Profiles</a></li></ul></div><div class="nav-group"><p class="nav-label">Security</p><ul class="nav-list"><li><a class="nav-link" href="../iam/authentication-and-mfa.html">3. Auth &amp; MFA</a></li><li><a class="nav-link" href="../iam/tokens-and-sessions.html">7. Tokens &amp; Sessions</a></li></ul></div><div class="nav-group"><p class="nav-label">Federation</p><ul class="nav-list"><li><a class="nav-link" href="../iam/social-and-enterprise-sso.html">4. Social &amp; Enterprise SSO</a></li></ul></div><div class="nav-group"><p class="nav-label">Integration</p><ul class="nav-list"><li><a class="nav-link" href="../iam/apps-and-m2m-clients.html" aria-current="page">5. Apps &amp; M2M Clients</a></li></ul></div><div class="nav-group"><p class="nav-label">Access Control</p><ul class="nav-list"><li><a class="nav-link" href="../iam/roles-and-rbac.html">6. Roles &amp; RBAC</a></li></ul></div><div class="nav-group"><p class="nav-label">Architecture</p><ul class="nav-list"><li><a class="nav-link" href="../iam/multi-tenancy-and-sso.html">8. Multi-Tenancy &amp; Modes</a></li></ul></div><div class="nav-group"><p class="nav-label">Operations</p><ul class="nav-list"><li><a class="nav-link" href="../iam/audit-events-and-quotas.html">9. Audit Events &amp; Quotas</a></li></ul></div></nav>
+    </aside>
+
+    <main id="main-content" class="content">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumbs">
+          <li><a href="../index.html">AppFabric Docs</a></li>
+          <li aria-hidden="true">/</li><li aria-current="page">5. Apps &amp; M2M Clients</li>
+        </ol>
+      </nav>
+      <article><h1 id="single-page-apps-apis-machine-to-machine-m2m-auth">Single-Page Apps, APIs &amp; Machine-to-Machine (M2M) Auth</h1>
+<h2 id="1-what-it-does">1. What it does</h2>
+<p>Configure OIDC clients for every application architecture: browser Single-Page Apps (public clients with PKCE), backend APIs, and headless Machine-to-Machine (M2M) workers using <code>client_credentials</code>, plus custom JWT claim mappers.</p>
+<hr />
+<h2 id="2-how-it-works">2. How it works</h2>
+<p><strong>Acme Corp</strong> runs two workloads in <code>acme-dev</code>: <code>acme-web</code> (a React SPA) and <code>acme-worker</code> (a background billing job). <strong>Sam</strong> configures <code>acme-web</code> as a public PKCE client and <code>acme-worker</code> as a confidential M2M client with an <code>org_id</code> claim mapped into every JWT.</p>
+<div class="mermaid-card"><pre class="mermaid">flowchart LR
+    SPA[&quot;acme-web (SPA)&lt;br/&gt;Public + PKCE S256&quot;] --&gt; IAM[&quot;AppFabric IAM&lt;br/&gt;(acme-dev)&quot;]
+    Worker[&quot;acme-worker (Backend)&lt;br/&gt;Confidential + client_credentials&quot;] --&gt; IAM
+    IAM --&gt; Mappers[&quot;Client Scopes &amp; Protocol Mappers&lt;br/&gt;(Add org_id claim)&quot;]
+    Mappers --&gt; JWT[&quot;Tailored Access Token (JWT)&lt;br/&gt;for acme-api&quot;]</pre></div>
+<ul>
+<li><strong>Public clients:</strong> Cannot store secrets safely; use Authorization Code + <code>PKCE S256</code> with strict <strong>Valid redirect URIs</strong> and <strong>Web origins</strong>.</li>
+<li><strong>Confidential M2M clients:</strong> Authenticate with <code>client_id</code> + <code>client_secret</code> via <code>grant_type=client_credentials</code> (Service accounts).</li>
+<li><strong>Protocol mappers:</strong> Inject custom user attributes or hardcoded tenant metadata (like <code>org_id</code>) directly into access and ID tokens.</li>
+</ul>
+<hr />
+<h2 id="3-key-options-reference-table">3. Key options / reference table</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Client Pattern</th>
+<th>Client Authentication</th>
+<th>Flows Enabled</th>
+<th>Token Endpoint Grant</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>SPA / Mobile App</strong> (<code>acme-web</code>)</td>
+<td><code>Off</code> (Public)</td>
+<td><strong>Standard flow</strong> + <code>PKCE S256</code></td>
+<td><code>authorization_code</code></td>
+</tr>
+<tr>
+<td><strong>Backend M2M Worker</strong> (<code>acme-worker</code>)</td>
+<td><code>On</code> (Confidential)</td>
+<td><strong>Service accounts roles</strong></td>
+<td><code>client_credentials</code></td>
+</tr>
+<tr>
+<td><strong>Confidential Web App (SSR)</strong></td>
+<td><code>On</code> (Confidential)</td>
+<td><strong>Standard flow</strong></td>
+<td><code>authorization_code</code></td>
+</tr>
+<tr>
+<td><strong>JWT Claim Mappers</strong></td>
+<td>N/A</td>
+<td><strong>Client → Client scopes → <code>&lt;client&gt;-dedicated</code> → Add mapper</strong></td>
+<td>Adds claims to <code>access_token</code> / <code>id_token</code></td>
+</tr>
+</tbody></table></div>
+<hr />
+<h2 id="4-try-it-out">4. Try It Out</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>Signed in to the AppFabric Console as a <strong>Tenant Admin</strong> or <strong>Tenant Developer</strong>.</li>
+<li>Active tenant set to <strong>Acme Dev (<code>acme-dev</code>)</strong> in the top-bar tenant switcher.</li>
+</ul>
+<h3 id="steps">Steps</h3>
+<ol>
+<li>Open <strong>IAM → Directory → Clients</strong> and click <strong>Create client</strong>.</li>
+<li>Set <strong>Client type</strong> to <code>OpenID Connect</code>, <strong>Client ID</strong> to <code>acme-worker</code>, and click <strong>Next</strong>.</li>
+<li>Turn <strong>Client authentication</strong> <strong>On</strong> (making it a confidential client), uncheck <strong>Standard flow</strong>, check <strong>Service accounts roles</strong>, and click <strong>Next</strong> → <strong>Save</strong>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/apps-and-m2m-clients/01-public-vs-confidential.png" alt="Public vs Confidential client capability config" loading="lazy" /><figcaption>Public vs Confidential client capability config</figcaption></figure></p>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/apps-and-m2m-clients/01-public-vs-confidential.png" alt="public vs confidential" loading="lazy" /><figcaption>public vs confidential</figcaption></figure></p>
+<ol>
+<li>Open the <strong>Credentials</strong> tab on <code>acme-worker</code> and copy the <strong>Client Secret</strong>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/apps-and-m2m-clients/02-m2m-credentials.png" alt="M2M client credentials tab" loading="lazy" /><figcaption>M2M client credentials tab</figcaption></figure></p>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/apps-and-m2m-clients/02-m2m-credentials.png" alt="m2m credentials" loading="lazy" /><figcaption>m2m credentials</figcaption></figure></p>
+<ol>
+<li>Add a custom JWT claim mapper: open <strong>Client scopes → <code>acme-worker-dedicated</code> → Add mapper → By configuration → Hardcoded claim</strong>.</li>
+<li>Set <strong>Name</strong> and <strong>Token Claim Name</strong> to <code>org_id</code>, <strong>Claim value</strong> to <code>acme-dev</code>, enable <strong>Add to access token</strong>, and click <strong>Save</strong>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/apps-and-m2m-clients/03-jwt-mappers.png" alt="Custom JWT claim mapper configuration" loading="lazy" /><figcaption>Custom JWT claim mapper configuration</figcaption></figure></p>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/apps-and-m2m-clients/03-jwt-mappers.png" alt="jwt mappers" loading="lazy" /><figcaption>jwt mappers</figcaption></figure></p>
+<ol>
+<li>Fetch an M2M access token using <code>client_credentials</code>:</li>
+</ol>
+<div class="code-block"><div class="code-header"><span>bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">curl -s -X POST &quot;http://localhost:8081/realms/acme-dev/protocol/openid-connect/token&quot; \
+  -H &quot;Content-Type: application/x-www-form-urlencoded&quot; \
+  -d &quot;grant_type=client_credentials&quot; \
+  -d &quot;client_id=acme-worker&quot; \
+  -d &quot;client_secret=&lt;CLIENT_SECRET&gt;&quot;</code></pre></div>
+<h3 id="expected-result">Expected result</h3>
+<p>The token endpoint returns HTTP <code>200</code> with an <code>access_token</code>. Decoding the JWT payload shows <code>&quot;azp&quot;: &quot;acme-worker&quot;</code> and <code>&quot;org_id&quot;: &quot;acme-dev&quot;</code>.</p>
+<hr />
+<h2 id="5-troubleshooting">5. Troubleshooting</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr></thead><tbody>
+<tr>
+<td><code>unauthorized_client: Client is not allowed to initiate browser login</code></td>
+<td>Trying <code>authorization_code</code> on an M2M-only client</td>
+<td>Enable <strong>Standard flow</strong> on the client, or use <code>grant_type=client_credentials</code></td>
+</tr>
+<tr>
+<td><code>invalid_client: Invalid client credentials</code></td>
+<td>Wrong <code>client_secret</code> or <strong>Client authentication</strong> is turned <strong>Off</strong></td>
+<td>Verify <strong>Client authentication</strong> is <strong>On</strong> and copy the latest secret from <strong>Credentials</strong></td>
+</tr>
+<tr>
+<td>Custom claim (<code>org_id</code>) missing from access token</td>
+<td><strong>Add to access token</strong> is turned <strong>Off</strong> on the mapper</td>
+<td>Open <strong>Client scopes → <code>&lt;client&gt;-dedicated</code> → <code>&lt;mapper&gt;</code></strong> and enable <strong>Add to access token</strong></td>
+</tr>
+<tr>
+<td><code>Service accounts roles</code> checkbox is disabled</td>
+<td><strong>Client authentication</strong> is turned <strong>Off</strong></td>
+<td>Turn <strong>Client authentication</strong> <strong>On</strong> under <strong>Settings → Capability config</strong> first</td>
+</tr>
+</tbody></table></div></article>
+      <nav class="pager" aria-label="Pagination">
+        <a href="../iam/social-and-enterprise-sso.html"><span>Previous</span><strong>4. Social &amp; Enterprise SSO</strong></a>
+        <a href="../iam/roles-and-rbac.html" style="text-align:right;"><span>Next</span><strong>6. Roles &amp; RBAC</strong></a>
+      </nav>
+    </main>
+
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul><li><a href="#1-what-it-does">1. What it does</a></li><li><a href="#2-how-it-works">2. How it works</a></li><li><a href="#3-key-options-reference-table">3. Key options / reference table</a></li><li><a href="#4-try-it-out">4. Try It Out</a></li><li><a href="#5-troubleshooting">5. Troubleshooting</a></li></ul>
+    </aside>
+  </div>
+
+  <script src="../app.js" defer></script>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    mermaid.initialize({ startOnLoad: true, theme: isDark ? "dark" : "default" });
+  </script>
+</body>
+</html>

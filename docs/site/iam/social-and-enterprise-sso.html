@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Social Login &amp; Enterprise SSO (OIDC / SAML) | AppFabric IAM Docs</title>
+  <meta name="description" content="Let users sign in with consumer social accounts Google, GitHub or corporate identity providers Okta, Microsoft Entra ID using OIDC or SAML 2.0. AppFabric IAM no" />
+  <link rel="canonical" href="https://docs.appfabric.dev/iam/social-and-enterprise-sso.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Social Login &amp; Enterprise SSO (OIDC / SAML) | AppFabric IAM Docs" />
+  <meta property="og:description" content="Let users sign in with consumer social accounts Google, GitHub or corporate identity providers Okta, Microsoft Entra ID using OIDC or SAML 2.0. AppFabric IAM no" />
+  <meta property="og:url" content="https://docs.appfabric.dev/iam/social-and-enterprise-sso.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Social Login &amp; Enterprise SSO (OIDC / SAML) | AppFabric IAM Docs" />
+  <meta name="twitter:description" content="Let users sign in with consumer social accounts Google, GitHub or corporate identity providers Okta, Microsoft Entra ID using OIDC or SAML 2.0. AppFabric IAM no" />
+  <link rel="stylesheet" href="../styles.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Social Login & Enterprise SSO (OIDC / SAML)","description":"Let users sign in with consumer social accounts Google, GitHub or corporate identity providers Okta, Microsoft Entra ID using OIDC or SAML 2.0. AppFabric IAM no","url":"https://docs.appfabric.dev/iam/social-and-enterprise-sso.html","author":{"@type":"Organization","name":"AppFabric"},"publisher":{"@type":"Organization","name":"AppFabric"},"proficiencyLevel":"Beginner to Intermediate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AppFabric Docs","item":"https://docs.appfabric.dev/"},{"@type":"ListItem","position":2,"name":"4. Social & Enterprise SSO","item":"https://docs.appfabric.dev/iam/social-and-enterprise-sso.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"External IdP rejects redirect with redirect_uri_mismatch","acceptedAnswer":{"@type":"Answer","text":"Callback URL in Google/Okta doesn't match AppFabric's Redirect URI Fix: Copy the exact Redirect URI from IAM → Directory → Identity Providers → <alias> into the external IdP"}},{"@type":"Question","name":"User already exists error on first external login","acceptedAnswer":{"@type":"Answer","text":"An existing user has the same email and hasn't been linked Fix: Enable account linking in the first broker login flow or match Alias / email verification settings"}},{"@type":"Question","name":"SAML assertion rejected with signature error","acceptedAnswer":{"@type":"Answer","text":"Wrong IdP signing certificate or Entity ID Fix: Re-import the SAML metadata XML URL under IAM → Directory → Identity Providers → SAML v2.0"}},{"@type":"Question","name":"Provider button missing on login screen","acceptedAnswer":{"@type":"Answer","text":"Provider is disabled or hidden on login page Fix: Open the provider's Settings and ensure Enabled is On and Hide on login page is Off"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <button id="menu-toggle" class="menu-btn" type="button" aria-label="Toggle navigation">Menu</button>
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">AF</span>
+        <span>AppFabric IAM Docs</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <input id="docs-search" class="search-input" type="search" placeholder="Filter guides..." aria-label="Filter guides" />
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">Dark</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside id="docs-sidebar" class="sidebar" aria-label="Documentation sidebar">
+      <nav aria-label="Primary"><div class="nav-group"><p class="nav-label">Getting Started</p><ul class="nav-list"><li><a class="nav-link" href="../index.html">IAM Overview</a></li></ul></div><div class="nav-group"><p class="nav-label">Core Adoption</p><ul class="nav-list"><li><a class="nav-link" href="../iam/quickstart.html">1. Quickstart (5 min)</a></li><li><a class="nav-link" href="../iam/users-and-profiles.html">2. Users &amp; Profiles</a></li></ul></div><div class="nav-group"><p class="nav-label">Security</p><ul class="nav-list"><li><a class="nav-link" href="../iam/authentication-and-mfa.html">3. Auth &amp; MFA</a></li><li><a class="nav-link" href="../iam/tokens-and-sessions.html">7. Tokens &amp; Sessions</a></li></ul></div><div class="nav-group"><p class="nav-label">Federation</p><ul class="nav-list"><li><a class="nav-link" href="../iam/social-and-enterprise-sso.html" aria-current="page">4. Social &amp; Enterprise SSO</a></li></ul></div><div class="nav-group"><p class="nav-label">Integration</p><ul class="nav-list"><li><a class="nav-link" href="../iam/apps-and-m2m-clients.html">5. Apps &amp; M2M Clients</a></li></ul></div><div class="nav-group"><p class="nav-label">Access Control</p><ul class="nav-list"><li><a class="nav-link" href="../iam/roles-and-rbac.html">6. Roles &amp; RBAC</a></li></ul></div><div class="nav-group"><p class="nav-label">Architecture</p><ul class="nav-list"><li><a class="nav-link" href="../iam/multi-tenancy-and-sso.html">8. Multi-Tenancy &amp; Modes</a></li></ul></div><div class="nav-group"><p class="nav-label">Operations</p><ul class="nav-list"><li><a class="nav-link" href="../iam/audit-events-and-quotas.html">9. Audit Events &amp; Quotas</a></li></ul></div></nav>
+    </aside>
+
+    <main id="main-content" class="content">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumbs">
+          <li><a href="../index.html">AppFabric Docs</a></li>
+          <li aria-hidden="true">/</li><li aria-current="page">4. Social &amp; Enterprise SSO</li>
+        </ol>
+      </nav>
+      <article><h1 id="social-login-enterprise-sso-oidc-saml">Social Login &amp; Enterprise SSO (OIDC / SAML)</h1>
+<h2 id="1-what-it-does">1. What it does</h2>
+<p>Let users sign in with consumer social accounts (Google, GitHub) or corporate identity providers (Okta, Microsoft Entra ID) using OIDC or SAML 2.0. AppFabric IAM normalizes external identities into standard tenant tokens for your applications.</p>
+<hr />
+<h2 id="2-how-it-works">2. How it works</h2>
+<p><strong>Sam</strong> enables <strong>Google</strong> social login for self-serve users in <code>acme-dev</code>, while <strong>Jane</strong> connects Acme Corp's corporate <strong>Okta</strong> tenant via OIDC/SAML so employees use their work credentials.</p>
+<div class="mermaid-card"><pre class="mermaid">sequenceDiagram
+    participant App as acme-web
+    participant IAM as AppFabric IAM
+    participant IdP as External IdP (Google / Okta)
+
+    App-&gt;&gt;IAM: Redirect user to sign in
+    IAM--&gt;&gt;App: Show login page with &quot;Sign in with Google / Okta&quot;
+    IdP&lt;-&gt;&gt;IAM: User authenticates at External IdP
+    IdP--&gt;&gt;IAM: Return OIDC code or SAML assertion
+    IAM-&gt;&gt;IAM: First-Broker Login (create/link tenant user)
+    IAM--&gt;&gt;App: Issue AppFabric tenant JWTs</pre></div>
+<ul>
+<li><strong>One integration in your app:</strong> <code>acme-web</code> only integrates with AppFabric IAM; adding Google or Okta requires zero app code changes.</li>
+<li><strong>First-broker linking:</strong> Automatically creates or links the tenant user profile on first external sign-in.</li>
+<li><strong>Per-tenant IdPs:</strong> Each tenant (<code>acme-dev</code>, <code>acme-prod</code>) maintains its own list of social and enterprise providers.</li>
+</ul>
+<hr />
+<h2 id="3-key-options-reference-table">3. Key options / reference table</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Setting</th>
+<th>Where in Console</th>
+<th>Purpose</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Identity Provider Catalog</strong></td>
+<td><strong>IAM → Directory → Identity Providers</strong></td>
+<td>Built-in presets for Google, GitHub, Microsoft, plus generic <strong>OpenID Connect v1.0</strong> and <strong>SAML v2.0</strong></td>
+</tr>
+<tr>
+<td><strong>Redirect URI</strong></td>
+<td>Shown at top of <strong>Add provider</strong> form</td>
+<td>Callback URL you paste into Google, GitHub, Okta, or Entra ID</td>
+</tr>
+<tr>
+<td><strong>Client ID &amp; Client Secret</strong></td>
+<td><strong>OIDC Provider → Settings</strong></td>
+<td>Credentials issued by the external IdP for AppFabric</td>
+</tr>
+<tr>
+<td><strong>Discovery Endpoint</strong></td>
+<td><strong>OIDC Provider → Import from URL</strong></td>
+<td>Auto-fills Authorization, Token, and JWKS URLs from <code>.well-known/openid-configuration</code></td>
+</tr>
+<tr>
+<td><strong>First Login Flow</strong></td>
+<td><strong>Provider → Settings → First login flow</strong></td>
+<td>Defaults to <code>first broker login</code> (creates/links local user)</td>
+</tr>
+</tbody></table></div>
+<hr />
+<h2 id="4-try-it-out">4. Try It Out</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>Signed in to the AppFabric Console as a <strong>Tenant Admin</strong> (or <strong>Operator</strong>).</li>
+<li>Active tenant set to <strong>Acme Dev (<code>acme-dev</code>)</strong> in the top-bar tenant switcher.</li>
+<li>An OIDC <strong>Client ID</strong> and <strong>Client Secret</strong> from an external IdP (e.g., Google Cloud Console or an Okta dev org).</li>
+</ul>
+<h3 id="steps">Steps</h3>
+<ol>
+<li>In the sidebar, click <strong>IAM → Directory → Identity Providers</strong>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/social-and-enterprise-sso/01-idp-catalog.png" alt="Identity Provider catalog in IAM Directory" loading="lazy" /><figcaption>Identity Provider catalog in IAM Directory</figcaption></figure></p>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/social-and-enterprise-sso/01-idp-catalog.png" alt="idp catalog" loading="lazy" /><figcaption>idp catalog</figcaption></figure></p>
+<ol>
+<li>Select <strong>OpenID Connect v1.0</strong> (or <strong>Google</strong> / <strong>SAML v2.0</strong>).</li>
+<li>Copy the <strong>Redirect URI</strong> displayed at the top of the form (format: <code>http://localhost:8081/realms/acme-dev/broker/&lt;alias&gt;/endpoint</code>) and register it as an allowed callback URL in your external IdP.</li>
+<li>Set <strong>Alias</strong> (for example, <code>okta-corp</code> or <code>google</code>), paste your <strong>Discovery endpoint</strong> URL (if using generic OIDC) so endpoints populate automatically, and enter the <strong>Client ID</strong> and <strong>Client Secret</strong>.</li>
+<li>Click <strong>Add</strong>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/social-and-enterprise-sso/02-configure-oidc-idp.png" alt="Configure an OIDC Identity Provider" loading="lazy" /><figcaption>Configure an OIDC Identity Provider</figcaption></figure></p>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/social-and-enterprise-sso/02-configure-oidc-idp.png" alt="configure oidc idp" loading="lazy" /><figcaption>configure oidc idp</figcaption></figure></p>
+<ol>
+<li>Open your app's login URL (or the AppFabric sign-in screen for <code>acme-dev</code>) and click the new provider button to test end-to-end sign-in.</li>
+</ol>
+<h3 id="expected-result">Expected result</h3>
+<p>The external provider appears on the <code>acme-dev</code> sign-in screen. Completing authentication at the external IdP redirects back to your app with valid AppFabric tenant tokens, and the user appears in <strong>IAM → Directory → Users</strong>.</p>
+<hr />
+<h2 id="5-troubleshooting">5. Troubleshooting</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr></thead><tbody>
+<tr>
+<td>External IdP rejects redirect with <code>redirect_uri_mismatch</code></td>
+<td>Callback URL in Google/Okta doesn't match AppFabric's <strong>Redirect URI</strong></td>
+<td>Copy the exact <strong>Redirect URI</strong> from <strong>IAM → Directory → Identity Providers → <code>&lt;alias&gt;</code></strong> into the external IdP</td>
+</tr>
+<tr>
+<td><code>User already exists</code> error on first external login</td>
+<td>An existing user has the same email and hasn't been linked</td>
+<td>Enable account linking in the <code>first broker login</code> flow or match <strong>Alias</strong> / email verification settings</td>
+</tr>
+<tr>
+<td>SAML assertion rejected with signature error</td>
+<td>Wrong IdP signing certificate or Entity ID</td>
+<td>Re-import the SAML metadata XML URL under <strong>IAM → Directory → Identity Providers → SAML v2.0</strong></td>
+</tr>
+<tr>
+<td>Provider button missing on login screen</td>
+<td>Provider is disabled or hidden on login page</td>
+<td>Open the provider's <strong>Settings</strong> and ensure <strong>Enabled</strong> is <strong>On</strong> and <strong>Hide on login page</strong> is <strong>Off</strong></td>
+</tr>
+</tbody></table></div></article>
+      <nav class="pager" aria-label="Pagination">
+        <a href="../iam/authentication-and-mfa.html"><span>Previous</span><strong>3. Auth &amp; MFA</strong></a>
+        <a href="../iam/apps-and-m2m-clients.html" style="text-align:right;"><span>Next</span><strong>5. Apps &amp; M2M Clients</strong></a>
+      </nav>
+    </main>
+
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul><li><a href="#1-what-it-does">1. What it does</a></li><li><a href="#2-how-it-works">2. How it works</a></li><li><a href="#3-key-options-reference-table">3. Key options / reference table</a></li><li><a href="#4-try-it-out">4. Try It Out</a></li><li><a href="#5-troubleshooting">5. Troubleshooting</a></li></ul>
+    </aside>
+  </div>
+
+  <script src="../app.js" defer></script>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    mermaid.initialize({ startOnLoad: true, theme: isDark ? "dark" : "default" });
+  </script>
+</body>
+</html>

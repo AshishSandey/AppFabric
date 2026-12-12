@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quickstart: Add Login to Your App in 5 Minutes | AppFabric IAM Docs</title>
+  <meta name="description" content="Add standards-based OpenID Connect OIDC login with PKCE S256 to any web or mobile application in minutes. Developers get hosted sign-in screens, ID tokens, and " />
+  <link rel="canonical" href="https://docs.appfabric.dev/iam/quickstart.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Quickstart: Add Login to Your App in 5 Minutes | AppFabric IAM Docs" />
+  <meta property="og:description" content="Add standards-based OpenID Connect OIDC login with PKCE S256 to any web or mobile application in minutes. Developers get hosted sign-in screens, ID tokens, and " />
+  <meta property="og:url" content="https://docs.appfabric.dev/iam/quickstart.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Quickstart: Add Login to Your App in 5 Minutes | AppFabric IAM Docs" />
+  <meta name="twitter:description" content="Add standards-based OpenID Connect OIDC login with PKCE S256 to any web or mobile application in minutes. Developers get hosted sign-in screens, ID tokens, and " />
+  <link rel="stylesheet" href="../styles.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Quickstart: Add Login to Your App in 5 Minutes","description":"Add standards-based OpenID Connect OIDC login with PKCE S256 to any web or mobile application in minutes. Developers get hosted sign-in screens, ID tokens, and ","url":"https://docs.appfabric.dev/iam/quickstart.html","author":{"@type":"Organization","name":"AppFabric"},"publisher":{"@type":"Organization","name":"AppFabric"},"proficiencyLevel":"Beginner to Intermediate"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"AppFabric Docs","item":"https://docs.appfabric.dev/"},{"@type":"ListItem","position":2,"name":"1. Quickstart (5 min)","item":"https://docs.appfabric.dev/iam/quickstart.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Invalid parameter: redirect_uri on login","acceptedAnswer":{"@type":"Answer","text":"App callback URL is missing from Valid redirect URIs Fix: Add the exact URL (including port and path) in IAM → Directory → Clients → acme-web → Settings"}},{"@type":"Question","name":"PKCE code verifier not specified on token exchange","acceptedAnswer":{"@type":"Answer","text":"code_verifier missing or doesn't match code_challenge Fix: Send the original code_verifier string used to compute the S256 challenge"}},{"@type":"Question","name":"CORS error calling token or userinfo endpoint from browser","acceptedAnswer":{"@type":"Answer","text":"App origin missing from Web origins Fix: Add http://localhost:3000 (or +) to Web origins on the client"}},{"@type":"Question","name":"JWT signature verification fails in API","acceptedAnswer":{"@type":"Answer","text":"API pointing to wrong tenant JWKS URI Fix: Copy the exact JWKS URI from IAM → Developer for the active tenant"}}]}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <button id="menu-toggle" class="menu-btn" type="button" aria-label="Toggle navigation">Menu</button>
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">AF</span>
+        <span>AppFabric IAM Docs</span>
+      </a>
+    </div>
+    <div class="topbar-actions">
+      <input id="docs-search" class="search-input" type="search" placeholder="Filter guides..." aria-label="Filter guides" />
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">Dark</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside id="docs-sidebar" class="sidebar" aria-label="Documentation sidebar">
+      <nav aria-label="Primary"><div class="nav-group"><p class="nav-label">Getting Started</p><ul class="nav-list"><li><a class="nav-link" href="../index.html">IAM Overview</a></li></ul></div><div class="nav-group"><p class="nav-label">Core Adoption</p><ul class="nav-list"><li><a class="nav-link" href="../iam/quickstart.html" aria-current="page">1. Quickstart (5 min)</a></li><li><a class="nav-link" href="../iam/users-and-profiles.html">2. Users &amp; Profiles</a></li></ul></div><div class="nav-group"><p class="nav-label">Security</p><ul class="nav-list"><li><a class="nav-link" href="../iam/authentication-and-mfa.html">3. Auth &amp; MFA</a></li><li><a class="nav-link" href="../iam/tokens-and-sessions.html">7. Tokens &amp; Sessions</a></li></ul></div><div class="nav-group"><p class="nav-label">Federation</p><ul class="nav-list"><li><a class="nav-link" href="../iam/social-and-enterprise-sso.html">4. Social &amp; Enterprise SSO</a></li></ul></div><div class="nav-group"><p class="nav-label">Integration</p><ul class="nav-list"><li><a class="nav-link" href="../iam/apps-and-m2m-clients.html">5. Apps &amp; M2M Clients</a></li></ul></div><div class="nav-group"><p class="nav-label">Access Control</p><ul class="nav-list"><li><a class="nav-link" href="../iam/roles-and-rbac.html">6. Roles &amp; RBAC</a></li></ul></div><div class="nav-group"><p class="nav-label">Architecture</p><ul class="nav-list"><li><a class="nav-link" href="../iam/multi-tenancy-and-sso.html">8. Multi-Tenancy &amp; Modes</a></li></ul></div><div class="nav-group"><p class="nav-label">Operations</p><ul class="nav-list"><li><a class="nav-link" href="../iam/audit-events-and-quotas.html">9. Audit Events &amp; Quotas</a></li></ul></div></nav>
+    </aside>
+
+    <main id="main-content" class="content">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumbs">
+          <li><a href="../index.html">AppFabric Docs</a></li>
+          <li aria-hidden="true">/</li><li aria-current="page">1. Quickstart (5 min)</li>
+        </ol>
+      </nav>
+      <article><h1 id="quickstart-add-login-to-your-app-in-5-minutes">Quickstart: Add Login to Your App in 5 Minutes</h1>
+<h2 id="1-what-it-does">1. What it does</h2>
+<p>Add standards-based OpenID Connect (OIDC) login with PKCE (<code>S256</code>) to any web or mobile application in minutes. Developers get hosted sign-in screens, ID tokens, and access tokens without building password storage or session code.</p>
+<hr />
+<h2 id="2-how-it-works">2. How it works</h2>
+<p><strong>Acme Corp</strong> developer <strong>Sam</strong> needs to add user login to <code>acme-web</code> in the <code>acme-dev</code> tenant. Instead of writing custom auth endpoints, Sam registers an OIDC client in AppFabric IAM and exchanges an authorization code for verified JWTs.</p>
+<div class="mermaid-card"><pre class="mermaid">sequenceDiagram
+    participant App as acme-web (SPA)
+    participant IAM as AppFabric IAM (acme-dev)
+    participant User as Test User
+
+    App-&gt;&gt;IAM: GET /protocol/openid-connect/auth (PKCE S256)
+    IAM--&gt;&gt;User: Hosted AppFabric sign-in screen
+    User-&gt;&gt;IAM: Enter credentials
+    IAM--&gt;&gt;App: Redirect with ?code=...&amp;state=...
+    App-&gt;&gt;IAM: POST /protocol/openid-connect/token (code + code_verifier)
+    IAM--&gt;&gt;App: id_token + access_token + refresh_token</pre></div>
+<ul>
+<li><strong>No client secret in browsers:</strong> <code>acme-web</code> uses a public client with <code>PKCE S256</code> (<code>code_challenge</code> / <code>code_verifier</code>).</li>
+<li><strong>Tenant-isolated issuer:</strong> Every tenant has its own OIDC issuer URL and JWKS keys.</li>
+<li><strong>Ready for production:</strong> When Sam promotes <code>acme-web</code> to <code>acme-prod</code>, only the tenant issuer URL changes.</li>
+</ul>
+<hr />
+<h2 id="3-key-options-reference-table">3. Key options / reference table</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Setting / Endpoint</th>
+<th>Value for <code>acme-dev</code></th>
+<th>Purpose</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>OIDC Issuer</strong></td>
+<td><code>http://localhost:8081/realms/acme-dev</code></td>
+<td>Base issuer claim (<code>iss</code>) in issued JWTs</td>
+</tr>
+<tr>
+<td><strong>Discovery URL</strong></td>
+<td><code>http://localhost:8081/realms/acme-dev/.well-known/openid-configuration</code></td>
+<td>Auto-configures OIDC SDKs</td>
+</tr>
+<tr>
+<td><strong>JWKS URI</strong></td>
+<td><code>http://localhost:8081/realms/acme-dev/protocol/openid-connect/certs</code></td>
+<td>Public keys for verifying JWT signatures</td>
+</tr>
+<tr>
+<td><strong>Client Authentication</strong></td>
+<td><code>Off</code> (Public client)</td>
+<td>Required for browser SPAs and mobile apps</td>
+</tr>
+<tr>
+<td><strong>Standard Flow</strong></td>
+<td><code>Enabled</code> + <code>PKCE S256</code></td>
+<td>Authorization Code flow with proof key</td>
+</tr>
+<tr>
+<td><strong>Valid Redirect URIs</strong></td>
+<td><code>http://localhost:3000/callback</code></td>
+<td>Allowed callback URLs after login</td>
+</tr>
+</tbody></table></div>
+<hr />
+<h2 id="4-try-it-out">4. Try It Out</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>AppFabric Console running and signed in via <strong>Sign in with SSO</strong>.</li>
+<li>Active tenant selected in the top-bar tenant switcher: <strong>Acme Dev (<code>acme-dev</code>)</strong>.</li>
+<li><strong>IAM</strong> component enrolled for <code>acme-dev</code> (see <strong>Components → IAM</strong>).</li>
+</ul>
+<h3 id="steps">Steps</h3>
+<ol>
+<li>In the sidebar, open <strong>IAM → Directory → Clients</strong> and click <strong>Create client</strong>.</li>
+<li>Set <strong>Client type</strong> to <code>OpenID Connect</code> and <strong>Client ID</strong> to <code>acme-web</code>, then click <strong>Next</strong>.</li>
+<li>Keep <strong>Client authentication</strong> turned <strong>Off</strong> (public client) and <strong>Standard flow</strong> checked, then click <strong>Next</strong>.</li>
+<li>Add <code>http://localhost:3000/callback</code> to <strong>Valid redirect URIs</strong> and <code>http://localhost:3000</code> to <strong>Web origins</strong>, then click <strong>Save</strong>.</li>
+<li>Open the <strong>Advanced</strong> tab on <code>acme-web</code> and set <strong>Proof Key for Code Exchange Code Challenge Method</strong> to <code>S256</code>, then click <strong>Save</strong>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/quickstart/01-create-oidc-client.png" alt="Create an OIDC client in IAM Directory" loading="lazy" /><figcaption>Create an OIDC client in IAM Directory</figcaption></figure></p>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/quickstart/01-create-oidc-client.png" alt="create oidc client" loading="lazy" /><figcaption>create oidc client</figcaption></figure></p>
+<ol>
+<li>Generate a PKCE verifier and challenge in your terminal, then open the authorization URL in a browser:</li>
+</ol>
+<div class="code-block"><div class="code-header"><span>bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code class="language-bash"># Example authorization URL (replace &lt;CODE_CHALLENGE&gt; with your S256 challenge)
+open &quot;http://localhost:8081/realms/acme-dev/protocol/openid-connect/auth?client_id=acme-web&amp;response_type=code&amp;scope=openid%20profile%20email&amp;redirect_uri=http://localhost:3000/callback&amp;code_challenge=&lt;CODE_CHALLENGE&gt;&amp;code_challenge_method=S256&quot;</code></pre></div>
+<ol>
+<li>Sign in on the hosted login screen with a test user in <code>acme-dev</code>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/quickstart/02-login-screen.png" alt="AppFabric hosted login screen" loading="lazy" /><figcaption>AppFabric hosted login screen</figcaption></figure></p>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/quickstart/02-login-screen.png" alt="login screen" loading="lazy" /><figcaption>login screen</figcaption></figure></p>
+<ol>
+<li>Copy the <code>code</code> query parameter from the redirect URL and exchange it for tokens:</li>
+</ol>
+<div class="code-block"><div class="code-header"><span>bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code class="language-bash">curl -s -X POST &quot;http://localhost:8081/realms/acme-dev/protocol/openid-connect/token&quot; \
+  -H &quot;Content-Type: application/x-www-form-urlencoded&quot; \
+  -d &quot;grant_type=authorization_code&quot; \
+  -d &quot;client_id=acme-web&quot; \
+  -d &quot;code=&lt;AUTH_CODE&gt;&quot; \
+  -d &quot;redirect_uri=http://localhost:3000/callback&quot; \
+  -d &quot;code_verifier=&lt;CODE_VERIFIER&gt;&quot;</code></pre></div>
+<ol>
+<li>Copy the returned <code>access_token</code> and inspect its decoded claims (<code>iss</code>, <code>sub</code>, <code>azp</code>). You can also copy the OIDC Issuer and JWKS URI anytime from <strong>IAM → Developer</strong>.</li>
+</ol>
+<p><figure class="doc-figure"><img src="./assets/quickstart/03-decoded-token.png" alt="Decoded JWT claims from acme-dev" loading="lazy" /><figcaption>Decoded JWT claims from acme-dev</figcaption></figure></p>
+<blockquote>[!NOTE]</blockquote>
+<p><figure class="doc-figure"><img src="./assets/quickstart/03-decoded-token.png" alt="decoded token" loading="lazy" /><figcaption>decoded token</figcaption></figure></p>
+<h3 id="expected-result">Expected result</h3>
+<p>The token endpoint returns HTTP <code>200</code> with <code>access_token</code>, <code>id_token</code>, and <code>refresh_token</code>. Decoding the JWT shows <code>&quot;iss&quot;: &quot;http://localhost:8081/realms/acme-dev&quot;</code> and <code>&quot;azp&quot;: &quot;acme-web&quot;</code>.</p>
+<hr />
+<h2 id="5-troubleshooting">5. Troubleshooting</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr></thead><tbody>
+<tr>
+<td><code>Invalid parameter: redirect_uri</code> on login</td>
+<td>App callback URL is missing from <strong>Valid redirect URIs</strong></td>
+<td>Add the exact URL (including port and path) in <strong>IAM → Directory → Clients → acme-web → Settings</strong></td>
+</tr>
+<tr>
+<td><code>PKCE code verifier not specified</code> on token exchange</td>
+<td><code>code_verifier</code> missing or doesn't match <code>code_challenge</code></td>
+<td>Send the original <code>code_verifier</code> string used to compute the <code>S256</code> challenge</td>
+</tr>
+<tr>
+<td>CORS error calling token or userinfo endpoint from browser</td>
+<td>App origin missing from <strong>Web origins</strong></td>
+<td>Add <code>http://localhost:3000</code> (or <code>+</code>) to <strong>Web origins</strong> on the client</td>
+</tr>
+<tr>
+<td>JWT signature verification fails in API</td>
+<td>API pointing to wrong tenant JWKS URI</td>
+<td>Copy the exact <strong>JWKS URI</strong> from <strong>IAM → Developer</strong> for the active tenant</td>
+</tr>
+</tbody></table></div></article>
+      <nav class="pager" aria-label="Pagination">
+        <a href="../index.html"><span>Previous</span><strong>IAM Overview</strong></a>
+        <a href="../iam/users-and-profiles.html" style="text-align:right;"><span>Next</span><strong>2. Users &amp; Profiles</strong></a>
+      </nav>
+    </main>
+
+    <aside class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ul><li><a href="#1-what-it-does">1. What it does</a></li><li><a href="#2-how-it-works">2. How it works</a></li><li><a href="#3-key-options-reference-table">3. Key options / reference table</a></li><li><a href="#4-try-it-out">4. Try It Out</a></li><li><a href="#5-troubleshooting">5. Troubleshooting</a></li></ul>
+    </aside>
+  </div>
+
+  <script src="../app.js" defer></script>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    mermaid.initialize({ startOnLoad: true, theme: isDark ? "dark" : "default" });
+  </script>
+</body>
+</html>

@@ -10,7 +10,9 @@ import (
 	"time"
 
 	"control-plane/internal/api"
+	"control-plane/internal/billing"
 	"control-plane/internal/iam"
+	"control-plane/internal/metering"
 	"control-plane/internal/subscription"
 	"control-plane/internal/tenant"
 )
@@ -76,6 +78,12 @@ func main() {
 	if err == nil {
 		opts = append(opts, tenant.WithProvisioner(iam.NewTenantProvisioner(iamClient)))
 		log.Printf("keycloak provisioner enabled at %s", keycloakURL)
+		if err := iamClient.EnsureMasterConsoleClient(context.Background(), os.Getenv("CONSOLE_ORIGIN")); err != nil {
+			log.Printf("ensure master console client: %v", err)
+		}
+		if err := iamClient.EnsureHomeRealm(context.Background(), os.Getenv("CONSOLE_ORIGIN")); err != nil {
+			log.Printf("ensure home realm: %v", err)
+		}
 	}
 
 	var subs *subscription.Service
@@ -90,8 +98,47 @@ func main() {
 	tenants := tenant.NewService(tenant.NewMemoryStore(), opts...)
 	subs = subscription.NewService(subscription.NewMemoryStore(tenantChecker{svc: tenants}))
 
+	api.NewClientAPI(tenants).Routes(mux)
 	api.NewTenantAPI(tenants).Routes(mux)
-	api.NewSubscriptionAPI(subs).Routes(mux)
+	subAPI := api.NewSubscriptionAPI(subs)
+
+	if os.Getenv("METERING_BACKEND") == "openmeter" {
+		omURL := os.Getenv("OPENMETER_URL")
+		if omURL == "" {
+			omURL = "https://openmeter.cloud"
+		}
+		omClient, err := metering.NewClient(metering.Config{
+			BaseURL: omURL,
+			APIKey:  os.Getenv("OPENMETER_API_KEY"),
+		})
+		if err != nil {
+			log.Fatalf("init openmeter client: %v", err)
+		}
+		kbURL := os.Getenv("KILLBILL_URL")
+		if kbURL == "" {
+			kbURL = "http://localhost:8082"
+		}
+		kbClient, err := billing.NewKillBillClient(billing.KillBillConfig{
+			BaseURL:   kbURL,
+			Username:  os.Getenv("KILLBILL_USERNAME"),
+			Password:  os.Getenv("KILLBILL_PASSWORD"),
+			APIKey:    os.Getenv("KILLBILL_API_KEY"),
+			APISecret: os.Getenv("KILLBILL_API_SECRET"),
+		})
+		if err != nil {
+			log.Fatalf("init killbill client: %v", err)
+		}
+		gormDB, err := billing.OpenGORMDB(os.Getenv("BILLING_DB_DSN"))
+		if err != nil {
+			log.Fatalf("init billing gorm db: %v", err)
+		}
+		billingSvc := billing.NewService(billing.NewStore(gormDB), omClient, kbClient, os.Getenv("KILLBILL_WEBHOOK_SECRET"))
+		subAPI.RoutesCatalogOnly(mux)
+		api.NewBillingAPI(billingSvc).Routes(mux)
+		log.Printf("openmeter + killbill billing backend enabled (url=%s)", omURL)
+	} else {
+		subAPI.Routes(mux)
+	}
 	api.NewDocsAPI().Routes(mux)
 
 	port := os.Getenv("PORT")

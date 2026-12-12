@@ -116,7 +116,7 @@ func defaultCatalog() map[string]Component {
 			Name:           "Audit & Tenant Event Log",
 			IsolationModes: []string{IsolationSharedPool, IsolationDedicated},
 			Plans: map[string]map[string]MetricSpec{
-				PlanFree:      {"monthly_events": {Limit: 10000, Unit: "events", Period: PeriodMonthly, Enforcement: EnforcementHardBlock}},
+				PlanFree:      {"monthly_events": {Limit: -1, Unit: "events", Period: PeriodMonthly, Enforcement: EnforcementSoftWarn}},
 				PlanPro:       {"monthly_events": {Limit: 1000000, Unit: "events", Period: PeriodMonthly, Enforcement: EnforcementSoftWarn}},
 				PlanDedicated: {"monthly_events": {Limit: -1, Unit: "events", Period: PeriodMonthly, Enforcement: EnforcementSoftWarn}},
 			},

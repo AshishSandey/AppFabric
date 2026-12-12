@@ -42,7 +42,7 @@ func TestCatalogAndPlanLimits(t *testing.T) {
 		"storage":  comps[2].Plans[PlanFree]["storage_mb"].Limit,
 		"events":   comps[3].Plans[PlanFree]["monthly_events"].Limit,
 	}
-	if defaults["iam"] != 30 || defaults["database"] != 500 || defaults["storage"] != 1024 || defaults["events"] != 10000 {
+	if defaults["iam"] != 30 || defaults["database"] != 500 || defaults["storage"] != 1024 || defaults["events"] != -1 {
 		t.Fatalf("unexpected Phase 0 defaults: %+v", defaults)
 	}
 

@@ -1,0 +1,16 @@
+# AppFabric IAM Documentation
+
+> Production-ready multi-tenant authentication, MFA, social/enterprise SSO, RBAC, M2M auth, and session security.
+
+## Guides
+
+- [AppFabric IAM Documentation — Developer Adoption & Topic Map](https://docs.appfabric.dev/): AppFabric IAM gives your applications production-ready authentication, enterprise SSO, RBAC, and multi-tenant identity out of the box. Every guide is organized 
+- [Quickstart: Add Login to Your App in 5 Minutes](https://docs.appfabric.dev/iam/quickstart.html): Add standards-based OpenID Connect OIDC login with PKCE S256 to any web or mobile application in minutes. Developers get hosted sign-in screens, ID tokens, and 
+- [User Management & Profiles](https://docs.appfabric.dev/iam/users-and-profiles.html): Create, inspect, verify, and manage user accounts inside each tenant's isolated directory. Tenant Admins control credentials, onboarding required actions, and c
+- [Authentication, MFA & Login Security](https://docs.appfabric.dev/iam/authentication-and-mfa.html): Protect tenant logins with configurable authentication flows, password complexity policies, multi-factor authentication TOTP and Passkeys/WebAuthn, and automati
+- [Social Login & Enterprise SSO (OIDC / SAML)](https://docs.appfabric.dev/iam/social-and-enterprise-sso.html): Let users sign in with consumer social accounts Google, GitHub or corporate identity providers Okta, Microsoft Entra ID using OIDC or SAML 2.0. AppFabric IAM no
+- [Single-Page Apps, APIs & Machine-to-Machine (M2M) Auth](https://docs.appfabric.dev/iam/apps-and-m2m-clients.html): Configure OIDC clients for every application architecture: browser Single-Page Apps public clients with PKCE, backend APIs, and headless Machine-to-Machine M2M 
+- [Roles, Groups & Access Control (RBAC)](https://docs.appfabric.dev/iam/roles-and-rbac.html): AppFabric IAM lets Tenant Admins define realm-wide and application-specific roles, organize users into hierarchical groups, and project role claims into OIDC JW
+- [Tokens, Sessions & Security Policies](https://docs.appfabric.dev/iam/tokens-and-sessions.html): AppFabric IAM gives Tenant Admins fine-grained control over OIDC access and refresh token lifespans, refresh token rotation, and live user sessions. Admins use 
+- [Multi-Tenant Identity & Deployment Modes](https://docs.appfabric.dev/iam/multi-tenancy-and-sso.html): AppFabric models a Client → Tenant hierarchy where one organization can own multiple isolated tenant realms—such as acme-dev and acme-prod—and administer all of
+- [Audit Logs, Events & Usage](https://docs.appfabric.dev/iam/audit-events-and-quotas.html): AppFabric IAM tracks authentication and admin audit events inside every tenant realm, enforces real-time iam_users quota meters with configurable thresholds, an
